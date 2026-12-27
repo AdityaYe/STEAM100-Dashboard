@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import {
+  getFavoriteGames,
   getFavorites,
   toggleFavorite,
 } from "../controllers/favorite.controller";
@@ -15,6 +16,12 @@ router.get(
   "/",
   protect,
   getFavorites
+);
+
+router.get(
+  "/games",
+  protect,
+  getFavoriteGames
 );
 
 router.post(

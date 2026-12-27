@@ -10,6 +10,7 @@ import GameModalStats from "./GameModalStats";
 import GameModalReview from "./GameModalReview";
 
 import type {
+  Game,
   GameDetails,
   GameHistoryItem,
   GameResponse,
@@ -18,6 +19,7 @@ import type {
 
 interface Props {
   onClose: () => void;
+  live?: Game;
   game?: GameDetails;
   isLoading: boolean;
   error: Error | null;
@@ -43,6 +45,7 @@ interface Props {
 
 const GameModalMain = ({
   onClose,
+  live,
   game,
   isLoading,
   error,
@@ -339,11 +342,7 @@ const GameModalMain = ({
 
                 <section className="game-body">
                   <GameModalStats
-                    live={allGamesData?.data.find(
-                      (item) =>
-                        item.appId ===
-                        activeGameId
-                    )}
+                    live={live}
                     history={history}
                     stats={stats}
                   />

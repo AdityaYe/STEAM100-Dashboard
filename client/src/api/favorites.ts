@@ -1,4 +1,5 @@
 import api from "./axios";
+import type { GameResponse } from "../types/api";
 
 export const toggleFavoriteApi =
   async (data: {
@@ -7,6 +8,16 @@ export const toggleFavoriteApi =
     const res = await api.post(
       "/api/favorites",
       data
+    );
+
+    return res.data;
+  };
+
+// every favorite, also those no longer in the top 100
+export const getFavoriteGames =
+  async (): Promise<GameResponse> => {
+    const res = await api.get(
+      "/api/favorites/games"
     );
 
     return res.data;

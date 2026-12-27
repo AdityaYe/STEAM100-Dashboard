@@ -140,7 +140,9 @@ const GameModalStats = ({
         >
           <div className="chart-container live-stat">
             <strong>
-              {live?.ccu.toLocaleString() ?? "-"}
+              {live?.ccu
+                ? live.ccu.toLocaleString()
+                : "-"}
             </strong>
             <span>
               <span className="live-dot" />
@@ -150,7 +152,9 @@ const GameModalStats = ({
 
           <div className="chart-container live-stat">
             <strong>
-              {live?.peak.toLocaleString() ?? "-"}
+              {live?.peak
+                ? live.peak.toLocaleString()
+                : "-"}
             </strong>
             <span>PEAK TODAY</span>
           </div>

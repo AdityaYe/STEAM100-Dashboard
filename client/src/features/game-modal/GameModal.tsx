@@ -24,6 +24,7 @@ import { useProtectedAction } from "../../hooks/useProtectedAction";
 import GameModalMain from "./GameModalMain";
 
 import type {
+  Game,
   GameDetails,
   GameHistoryItem,
   GameResponse,
@@ -98,11 +99,14 @@ type Vote = {
 };
 
 interface Props {
+  /** games on the page, which may be outside the top 100 */
+  games?: Game[];
   selectedGameId: number;
   onClose: () => void;
 }
 
 const GameModal = ({
+  games,
   selectedGameId,
   onClose,
 }: Props) => {
@@ -208,6 +212,13 @@ const GameModal = ({
         null,
     };
 
+  const isActive = (item: Game) =>
+    item.appId === activeGameId;
+
+  const live =
+    allGamesData?.data.find(isActive) ??
+    games?.find(isActive);
+
   const isFavorited =
     favorites.includes(
       activeGameId
@@ -274,6 +285,7 @@ const twitchUrl =
   return (
     <GameModalMain
       onClose={onClose}
+      live={live}
       game={game}
       error={error}
       isLoading={

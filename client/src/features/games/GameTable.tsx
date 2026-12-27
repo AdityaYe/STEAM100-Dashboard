@@ -17,7 +17,6 @@ type SortOrder =
 interface Props {
   title: string;
   games: Game[];
-  updatedAt?: string;
   onSelect: (
     appId: number
   ) => void;
@@ -41,7 +40,6 @@ interface Props {
 const GameTable = ({
   title,
   games,
-  updatedAt,
   onSelect,
   favorites,
   onToggleFavorite,
@@ -96,15 +94,6 @@ const GameTable = ({
             <h2 className="table-title">
               {title}
             </h2>
-
-            <p className="table-subtitle">
-              <span className="live-dot" />
-              LIVE PLAYERS
-              {updatedAt &&
-                ` · UPDATED ${new Date(
-                  updatedAt
-                ).toLocaleTimeString()}`}
-            </p>
           </div>
 
           <div className="mobile-table-tools">

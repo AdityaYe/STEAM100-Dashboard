@@ -18,9 +18,9 @@ import { useQuery } from "@tanstack/react-query";
 
 import {
   getGames,
-  getAllGames,
   LIVE_QUERY_OPTIONS,
 } from "../api/games";
+import { getFavoriteGames } from "../api/favorites";
 
 
 import GameTable from "../features/games/GameTable";
@@ -98,6 +98,7 @@ const Dashboard = () => {
     favorites,
     isLoading: favoritesLoading,
     toggleFavorite,
+    userId,
   } = useFavorites();
 
   const isFavoritesMode =
@@ -204,16 +205,24 @@ const Dashboard = () => {
           previous,
     });
 
-  const allGamesQuery =
+  const favoriteGamesQuery =
     useQuery<GameResponse>({
       queryKey: [
-        "allGames",
+        "favoriteGames",
+        userId,
+        favorites,
       ],
       queryFn:
-        getAllGames,
+        getFavoriteGames,
       ...LIVE_QUERY_OPTIONS,
       enabled:
-        isFavoritesMode,
+        isFavoritesMode &&
+        favorites.length > 0,
+      placeholderData:
+        (
+          previous
+        ) =>
+          previous,
     });
 
   const {
@@ -222,7 +231,7 @@ const Dashboard = () => {
     isPlaceholderData,
     error,
   } = isFavoritesMode
-    ? allGamesQuery
+    ? favoriteGamesQuery
     : gamesQuery;
 
   /* ---------------------------------- */
@@ -555,9 +564,6 @@ const Dashboard = () => {
             order={
               order
             }
-            updatedAt={
-              data?.updatedAt
-            }
             selectedGenres={
               selectedGenres
             }
@@ -618,6 +624,9 @@ const Dashboard = () => {
       {selectedGame && (
         <Suspense fallback={null}>
           <GameModal
+            games={
+              data?.data
+            }
             selectedGameId={
               selectedGame
             }

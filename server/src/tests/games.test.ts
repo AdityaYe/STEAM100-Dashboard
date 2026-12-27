@@ -63,10 +63,16 @@ const get = jest.spyOn(axios, "get").mockImplementation((async (url: string) => 
             // Strategy is weak and loses to the strong RPG tag
             item(20, "Beta", 80, [122, 2, 3, 4, 5, 6, 7, 8, 10, 11, 9]),
             { appid: 30 },
+            // not in the chart, only looked up as a favorite
+            item(40, "Dropped", 70, [19]),
           ],
         },
       },
     };
+  }
+
+  if (url.includes("GetNumberOfCurrentPlayers")) {
+    return { data: { response: { player_count: 7, result: 1 } } };
   }
 
   throw new Error(`unexpected request: ${url}`);
@@ -151,6 +157,34 @@ describe("Games Routes", () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.body.name).toBe("Game Details Unavailable");
+  });
+
+  it("keeps favorites that left the top 100", async () => {
+    const { body } = await request(app)
+      .post("/api/auth/register")
+      .send({
+        username: "User",
+        email: "fav@mail.com",
+        password: "123456",
+      });
+    const auth = `Bearer ${body.token}`;
+
+    for (const appId of [10, 40]) {
+      await request(app)
+        .post("/api/favorites")
+        .set("Authorization", auth)
+        .send({ appId });
+    }
+
+    const res = await request(app)
+      .get("/api/favorites/games")
+      .set("Authorization", auth);
+
+    expect(res.body.data).toMatchObject([
+      { appId: 10, name: "Alpha", ccu: 5, peak: 90 },
+      { appId: 40, name: "Dropped", ccu: 7, peak: 0 },
+    ]);
+    expect((await request(app).get("/api/favorites/games")).statusCode).toBe(401);
   });
 
   it("still lists games when the weekly chart fails", async () => {

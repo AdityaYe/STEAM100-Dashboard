@@ -54,6 +54,7 @@ export const useFavorites = () => {
   );
 
   return {
+    userId,
     favorites: data ?? NO_FAVORITES,
     isLoading,
     toggleFavorite,

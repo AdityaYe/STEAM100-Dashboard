@@ -15,17 +15,13 @@
 
 .table-title{
   margin:0;
-  font-size:0.82rem !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.14em !important;
+  padding-left:12px;
+  border-left:4px solid var(--accent);
+  font-size:1.35rem !important;
+  font-weight: 700 !important;
+  line-height:1.2;
+  letter-spacing: 0.12em !important;
   text-transform:uppercase;
-}
-
-.table-subtitle{
-  margin-top:4px;
-  font-size:.72rem;
-  font-weight: 400 !important;
-  color:var(--text-secondary);
 }
 
 .game-grid-row {

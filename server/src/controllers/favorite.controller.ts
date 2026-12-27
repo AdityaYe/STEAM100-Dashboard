@@ -1,6 +1,7 @@
 import { Response } from "express";
 
 import { Favorite } from "../models/Favorite.models";
+import { fetchGamesByIds } from "../services/games.service";
 import { asyncHandler } from "../utils/asyncHandler";
 
 
@@ -34,18 +35,32 @@ export const toggleFavorite = asyncHandler(
   }
 );
 
+const findFavoriteIds = async (userId: string) => {
+  const favorites = await Favorite.find({ userId })
+    .select("appId")
+    .lean();
+
+  return favorites.map((item) => item.appId);
+};
+
 export const getFavorites = asyncHandler(
   async (req: any, res: Response) => {
-    const userId = req.user._id;
+    res.json(await findFavoriteIds(req.user._id));
+  }
+);
 
-    const favorites = await Favorite.find({
-      userId,
-    })
-      .select("appId")
-      .lean();
-
-    res.json(
-      favorites.map((item) => item.appId)
+export const getFavoriteGames = asyncHandler(
+  async (req: any, res: Response) => {
+    const { games, updatedAt } = await fetchGamesByIds(
+      await findFavoriteIds(req.user._id)
     );
+
+    res.json({
+      success: true,
+      updatedAt,
+      page: 1,
+      total: games.length,
+      data: games,
+    });
   }
 );

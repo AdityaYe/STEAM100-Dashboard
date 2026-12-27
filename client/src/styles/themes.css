@@ -102,7 +102,6 @@ TEXT HIERARCHY
 }
 
 [data-theme="light"] .game-publisher,
-[data-theme="light"] .table-subtitle,
 [data-theme="light"] .topbar-subtitle,
 [data-theme="light"] .table-header-row{
   color:#6b7a90;
@@ -1181,7 +1180,6 @@ TEXT HIERARCHY
 }
 
 [data-theme="dark"] .game-publisher,
-[data-theme="dark"] .table-subtitle,
 [data-theme="dark"] .topbar-subtitle,
 [data-theme="dark"] .table-header-row{
   color:#94a3b8;

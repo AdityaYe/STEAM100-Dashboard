@@ -58,6 +58,8 @@ const IMAGE_CDN =
 const CACHE_TIME = 60 * 1000;
 const DETAILS_CACHE_SECONDS = 6 * 60 * 60;
 const WEEKLY_CACHE_SECONDS = 60 * 60;
+const PLAYERS_CACHE_SECONDS = 5 * 60;
+const LOOKUP_BATCH = 20;
 
 const TAGS_PER_GAME = 20;
 const STRONG_TAGS = 10;
@@ -85,6 +87,90 @@ export const fetchSteamGames = (): Promise<Snapshot> =>
   (pending ??= loadGames().finally(() => {
     pending = null;
   }));
+
+const toGame = (
+  appId: number,
+  ccu: number,
+  peak: number,
+  weekly: Record<number, WeeklyRank>
+): Game => {
+  const details = detailsCache.get<GameDetails>(appId);
+
+  return {
+    appId,
+    name: details?.name ?? `App ${appId}`,
+    publisher: details?.publishers[0] ?? "Unknown",
+    image: details?.image ?? "",
+    genres: details?.genres ?? [],
+    ccu,
+    peak,
+    reviewScore: details?.reviewScore ?? 0,
+    reviewCount: details?.reviewCount ?? 0,
+    weekly: weekly[appId] ?? null,
+  };
+};
+
+const fetchPlayerCount = async (appId: number): Promise<number> => {
+  const key = `players:${appId}`;
+  const cached = detailsCache.get<number>(key);
+
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  try {
+    const { data } = await axios.get(
+      `${STEAM_API}/ISteamUserStats/GetNumberOfCurrentPlayers/v1/`,
+      { timeout: STEAM_TIMEOUT, params: { appid: appId } }
+    );
+    const players: number = data?.response?.player_count ?? 0;
+
+    detailsCache.set(key, players, PLAYERS_CACHE_SECONDS);
+
+    return players;
+  } catch (error) {
+    // the game still shows, just without a player count
+    logger.warn(
+      `Steam player count error for ${appId}:`,
+      (error as Error).message
+    );
+
+    return 0;
+  }
+};
+
+// Any games by id. Those outside the top 100 have no peak: Steam only
+// publishes it for the chart.
+export const fetchGamesByIds = async (
+  appIds: number[]
+): Promise<Snapshot> => {
+  const { games: top, updatedAt } = await fetchSteamGames();
+  const games = top.filter((game) => appIds.includes(game.appId));
+  const others = appIds.filter(
+    (appId) => !games.some((game) => game.appId === appId)
+  );
+
+  if (others.length) {
+    const weekly = await fetchWeeklyRanks();
+
+    for (let i = 0; i < others.length; i += LOOKUP_BATCH) {
+      const batch = others.slice(i, i + LOOKUP_BATCH);
+
+      const [players] = await Promise.all([
+        Promise.all(batch.map(fetchPlayerCount)),
+        loadMissingDetails(batch),
+      ]);
+
+      games.push(
+        ...batch.map((appId, index) =>
+          toGame(appId, players[index] ?? 0, 0, weekly)
+        )
+      );
+    }
+  }
+
+  return { games, updatedAt };
+};
 
 const loadGames = async (): Promise<Snapshot> => {
   const now = Date.now();
@@ -114,22 +200,14 @@ const loadGames = async (): Promise<Snapshot> => {
       updatedAt: new Date(
         data.response.last_update * 1000
       ).toISOString(),
-      games: ranks.map((rank) => {
-        const details = detailsCache.get<GameDetails>(rank.appid);
-
-        return {
-          appId: rank.appid,
-          name: details?.name ?? `App ${rank.appid}`,
-          publisher: details?.publishers[0] ?? "Unknown",
-          image: details?.image ?? "",
-          genres: details?.genres ?? [],
-          ccu: rank.concurrent_in_game,
-          peak: rank.peak_in_game,
-          reviewScore: details?.reviewScore ?? 0,
-          reviewCount: details?.reviewCount ?? 0,
-          weekly: weekly[rank.appid] ?? null,
-        };
-      }),
+      games: ranks.map((rank) =>
+        toGame(
+          rank.appid,
+          rank.concurrent_in_game,
+          rank.peak_in_game,
+          weekly
+        )
+      ),
     };
     lastFetch = now;
 
