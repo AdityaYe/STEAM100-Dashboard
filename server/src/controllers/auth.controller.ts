@@ -1,9 +1,15 @@
 import { Request, Response } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { signAccessToken, signRefreshToken } from "../utils/token";
+import {
+  signAccessToken,
+  setRefreshCookie,
+  clearRefreshCookie,
+  isTokenRevoked,
+  TokenPayload,
+} from "../utils/token";
 
-import { User } from "../models/User.models";
+import { findUserByEmail, User } from "../models/User.models";
 import { asyncHandler } from "../utils/asyncHandler";
 import { AppError } from "../utils/AppError";
 export const updateProfile = asyncHandler(
@@ -54,13 +60,12 @@ export const register = asyncHandler(
   async (req: Request, res: Response) => {
     const { username, email, password } = req.body;
 
-    const existingUser = await User.findOne({ email });
+    const existingUser = await findUserByEmail(email);
 
     if (existingUser) {
       throw new AppError("User already exists", 400);
     }
 
-    await bcrypt.hash(password, 10);
 
     const user = await User.create({
       username,
@@ -70,23 +75,8 @@ export const register = asyncHandler(
 
     const accessToken =
   signAccessToken(user._id.toString());
-  
-    const refreshToken =
-  signRefreshToken(user._id.toString());
-  
-  res.cookie(
-    "refreshToken",
-    refreshToken,
-    {
-      httpOnly: true,
-      secure:
-      process.env.NODE_ENV ===
-      "production",
-      sameSite: "lax",
-      maxAge:
-      7 * 24 * 60 * 60 * 1000,
-    }
-  );
+
+  setRefreshCookie(res, user._id.toString());
   
   res.json({
     token: accessToken,
@@ -99,7 +89,7 @@ export const login = asyncHandler(
   async (req: Request, res: Response) => {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    const user = await findUserByEmail(email);
 
     if (!user || !user.password) {
       throw new AppError("Invalid credentials", 400);
@@ -116,23 +106,8 @@ export const login = asyncHandler(
 
     const accessToken =
   signAccessToken(user._id.toString());
-  
-    const refreshToken =
-  signRefreshToken(user._id.toString());
-  
-  res.cookie(
-    "refreshToken",
-    refreshToken,
-    {
-      httpOnly: true,
-      secure:
-      process.env.NODE_ENV ===
-      "production",
-      sameSite: "lax",
-      maxAge:
-      7 * 24 * 60 * 60 * 1000,
-    }
-  );
+
+  setRefreshCookie(res, user._id.toString());
   
   res.json({
     token: accessToken,
@@ -144,9 +119,7 @@ export const login = asyncHandler(
 export const logout =
   asyncHandler(
     async (_req: Request, res: Response) => {
-      res.clearCookie(
-        "refreshToken"
-      );
+      clearRefreshCookie(res);
 
       res.json({
         success: true,
@@ -167,12 +140,30 @@ export const refreshToken =
         );
       }
 
-      const decoded =
-        jwt.verify(
-          token,
-          process.env
-            .REFRESH_SECRET as string
-        ) as { id: string };
+      let decoded: TokenPayload;
+
+      try {
+        decoded =
+          jwt.verify(
+            token,
+            process.env
+              .REFRESH_SECRET as string
+          ) as TokenPayload;
+      } catch {
+        throw new AppError(
+          "Unauthorized",
+          401
+        );
+      }
+
+      const user = await User.findById(decoded.id);
+
+      if (!user || isTokenRevoked(decoded, user)) {
+        throw new AppError(
+          "Unauthorized",
+          401
+        );
+      }
 
       const accessToken =
         signAccessToken(

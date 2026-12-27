@@ -6,14 +6,32 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../../features/auth/AuthContext";
+import { useEscape } from "../../hooks/useEscape";
 
 interface Props {
   onManage: () => void;
+  onClose: () => void;
 }
 
 const ProfileMenu = ({
   onManage,
+  onClose,
 }: Props) => {
+  useEscape(onClose);
+
+  useEffect(() => {
+    const closeOutside = (e: MouseEvent) => {
+      if (!(e.target as Element).closest(".profile-wrap")) {
+        onClose();
+      }
+    };
+
+    document.addEventListener("mousedown", closeOutside);
+
+    return () =>
+      document.removeEventListener("mousedown", closeOutside);
+  }, [onClose]);
+
   const { user, logout } =
     useAuth();
 
@@ -63,7 +81,10 @@ const ProfileMenu = ({
 
       <button
         className="profile-dropdown-item"
-        onClick={logout}
+        onClick={() => {
+          onClose();
+          logout();
+        }}
       >
         <LogOut size={16} />
         Logout

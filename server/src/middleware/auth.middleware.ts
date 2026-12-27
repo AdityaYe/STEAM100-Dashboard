@@ -1,145 +1,61 @@
 import jwt from "jsonwebtoken";
-import {
-  Request,
-  Response,
-  NextFunction,
-} from "express";
+import { Request, Response, NextFunction } from "express";
 
 import { User } from "../models/User.models";
+import { AppError } from "../utils/AppError";
+import { asyncHandler } from "../utils/asyncHandler";
+import { isTokenRevoked, TokenPayload } from "../utils/token";
 
-interface AuthRequest
-  extends Request {
-  user?: any;
-}
+const authenticate = async (authHeader: string) => {
+  let token: TokenPayload;
+
+  try {
+    token = jwt.verify(
+      authHeader.slice("Bearer ".length),
+      process.env.JWT_SECRET as string
+    ) as TokenPayload;
+  } catch {
+    throw new AppError("Invalid or expired token", 401);
+  }
+
+  const user = await User.findById(token.id).select("-password");
+
+  if (!user) {
+    throw new AppError("User not found", 401);
+  }
+
+  if (isTokenRevoked(token, user)) {
+    throw new AppError("Invalid or expired token", 401);
+  }
+
+  return user;
+};
 
 /* REQUIRED AUTH */
-export const protect =
-  async (
-    req: AuthRequest,
-    res: Response,
-    next: NextFunction
-  ) => {
-    try {
-      const authHeader =
-        req.headers
-          .authorization;
+export const protect = asyncHandler(
+  async (req: Request, _res: Response, next: NextFunction) => {
+    const authHeader = req.headers.authorization;
 
-      if (
-        !authHeader?.startsWith(
-          "Bearer "
-        )
-      ) {
-        return res
-          .status(401)
-          .json({
-            message:
-              "Not authorized",
-          });
-      }
-
-      const token =
-        authHeader.split(
-          " "
-        )[1];
-
-      if (!token) {
-        return res
-          .status(401)
-          .json({
-            message:
-              "Token missing",
-          });
-      }
-
-      const decoded =
-        jwt.verify(
-          token,
-          process.env
-            .JWT_SECRET as string
-        ) as {
-          id: string;
-        };
-
-      const user =
-        await User.findById(
-          decoded.id
-        ).select(
-          "-password"
-        );
-
-      if (!user) {
-        return res
-          .status(401)
-          .json({
-            message:
-              "User not found",
-          });
-      }
-
-      req.user = user;
-
-      next();
-    } catch {
-      return res
-        .status(401)
-        .json({
-          message:
-            "Invalid or expired token",
-        });
+    if (!authHeader?.startsWith("Bearer ")) {
+      throw new AppError("Not authorized", 401);
     }
-  };
+
+    req.user = await authenticate(authHeader);
+    next();
+  }
+);
 
 /* OPTIONAL AUTH */
-export const optionalAuth =
-  async (
-    req: AuthRequest,
-    _res: Response,
-    next: NextFunction
-  ) => {
-    try {
-      const authHeader =
-        req.headers
-          .authorization;
+// No token means guest. An expired token is a 401, so the client
+// refreshes it instead of silently being treated as a guest.
+export const optionalAuth = asyncHandler(
+  async (req: Request, _res: Response, next: NextFunction) => {
+    const authHeader = req.headers.authorization;
 
-      if (
-        !authHeader?.startsWith(
-          "Bearer "
-        )
-      ) {
-        return next();
-      }
-
-      const token =
-        authHeader.split(
-          " "
-        )[1];
-
-      if (!token) {
-        return next();
-      }
-
-      const decoded =
-        jwt.verify(
-          token,
-          process.env
-            .JWT_SECRET as string
-        ) as {
-          id: string;
-        };
-
-      const user =
-        await User.findById(
-          decoded.id
-        ).select(
-          "-password"
-        );
-
-      if (user) {
-        req.user = user;
-      }
-
-      next();
-    } catch {
-      next();
+    if (authHeader?.startsWith("Bearer ")) {
+      req.user = await authenticate(authHeader);
     }
-  };
+
+    next();
+  }
+);

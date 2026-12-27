@@ -252,10 +252,11 @@ bottom: -15px
     grid-template-columns:
       52px
       38px
-      2.25fr
+      minmax(0, 2.25fr)
+      100px
       1fr
-      150px
-      90px
+      1fr
+      80px
       !important;
 
     column-gap:14px !important;

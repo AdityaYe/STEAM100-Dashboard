@@ -1,20 +1,23 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import toast from "react-hot-toast";
+
+import { getErrorMessage } from "../../api/axios";
 
 import {
   updateProfile,
   updatePassword,
 } from "../../api/auth";
 
+import { useEscape } from "../../hooks/useEscape";
 import { useAuth } from "./AuthContext";
 
 interface Props {
-  isOpen: boolean;
+
   onClose: () => void;
 }
 
 const ProfileSettingsModal = ({
-  isOpen,
+
   onClose,
 }: Props) => {
   const {
@@ -22,6 +25,8 @@ const ProfileSettingsModal = ({
     setUserData,
     logout,
   } = useAuth();
+
+  useEscape(onClose);
 
   const [tab, setTab] =
     useState<
@@ -51,29 +56,17 @@ const ProfileSettingsModal = ({
   const [loading, setLoading] =
     useState(false);
 
-  const [message, setMessage] =
-    useState("");
-
-  const [error, setError] =
-    useState("");
-
-  const clearStatus = () => {
-    setError("");
-    setMessage("");
-  };
 
   const handleProfileSave =
-    async () => {
-      clearStatus();
+    async (e: FormEvent) => {
+      e.preventDefault();
 
       if (
         username.trim()
           .length < 3
       ) {
         toast.error(
-          "Username must be at least 3 characters",{
-            className: "app-toast error"
-          }
+          "Username must be at least 3 characters"
         );
         return;
       }
@@ -91,15 +84,14 @@ const ProfileSettingsModal = ({
         );
 
         toast.success(
-          "Profile updated", {
-            className: "app-toast"
-          }
+          "Profile updated"
         );
-      } catch (err: any) {
+      } catch (err) {
         toast.error(
-          err?.response?.data?.message ||
-          "Failed to update profile",
-          { className: "app-toast error" }
+          getErrorMessage(
+            err,
+            "Failed to update profile"
+          )
         );
       } finally {
         setLoading(false);
@@ -107,16 +99,14 @@ const ProfileSettingsModal = ({
     };
 
   const handlePasswordSave =
-    async () => {
-      clearStatus();
+    async (e: FormEvent) => {
+      e.preventDefault();
 
       if (
         !currentPassword
       ) {
         toast.error(
-          "Current password required",{
-            className: "app-toast error"
-          }
+          "Current password required"
         );
         return;
       }
@@ -126,9 +116,7 @@ const ProfileSettingsModal = ({
         6
       ) {
         toast.error(
-          "New password must be at least 6 characters",{
-            className: "app-toast error"
-          }
+          "New password must be at least 6 characters"
         );
         return;
       }
@@ -138,9 +126,7 @@ const ProfileSettingsModal = ({
         confirmPassword
       ) {
         toast.error(
-          "Passwords do not match",{
-            className: "app-toast error"
-          }
+          "Passwords do not match"
         );
         return;
       }
@@ -154,29 +140,25 @@ const ProfileSettingsModal = ({
         );
 
         toast.success(
-          "Password updated. Please login again.", {
-            className: "app-toast"
-          }
+          "Password updated. Please login again."
         );
 
         setTimeout(() => {
           logout();
           onClose();
         }, 900);
-      } catch {
+      } catch (err) {
         toast.error(
-          "Failed to update password",{
-            className: "app-toast error"
-          }
+          getErrorMessage(
+            err,
+            "Failed to update password"
+          )
         );
       } finally {
         setLoading(false);
       }
     };
 
-  if (!isOpen) {
-    return null;
-  }
 
   const isProfileTab =
     tab === "profile";
@@ -188,6 +170,7 @@ const ProfileSettingsModal = ({
           <button
             onClick={onClose}
             className="auth-close-btn"
+            aria-label="Close"
           >
             ×
           </button>
@@ -231,7 +214,7 @@ const ProfileSettingsModal = ({
           </div>
 
           {isProfileTab ? (
-            <>
+            <form onSubmit={handleProfileSave}>
               <input
                 value={
                   username
@@ -244,10 +227,12 @@ const ProfileSettingsModal = ({
                 }
                 className="auth-input"
                 placeholder="Username"
+                aria-label="Username"
+                maxLength={30}
               />
 
               <button
-              onClick={handleProfileSave}
+              type="submit"
               disabled={loading}
               className="auth-submit-btn"
               >
@@ -255,9 +240,9 @@ const ProfileSettingsModal = ({
                   ? "Saving..."
                   : "Save Changes"}
               </button>
-            </>
+            </form>
           ) : (
-            <>
+            <form onSubmit={handlePasswordSave}>
               <input
                 type="password"
                 value={
@@ -271,6 +256,8 @@ const ProfileSettingsModal = ({
                 }
                 className="auth-input"
                 placeholder="Current Password"
+                aria-label="Current Password"
+                autoComplete="current-password"
               />
 
               <input
@@ -286,6 +273,8 @@ const ProfileSettingsModal = ({
                 }
                 className="auth-input"
                 placeholder="New Password"
+                aria-label="New Password"
+                autoComplete="new-password"
               />
 
               <input
@@ -301,22 +290,13 @@ const ProfileSettingsModal = ({
                 }
                 className="auth-input"
                 placeholder="Confirm Password"
+                aria-label="Confirm Password"
+                autoComplete="new-password"
               />
 
-              {error && (
-                <p className="profile-error">
-                  {error}
-                </p>
-              )}
-
-              {message && (
-                <p className="profile-success">
-                  {message}
-                </p>
-              )}
 
               <button
-              onClick={handlePasswordSave}
+              type="submit"
               disabled={loading}
               className="auth-submit-btn"
               >
@@ -324,7 +304,7 @@ const ProfileSettingsModal = ({
                   ? "Updating..."
                   : "Update Password"}
               </button>
-            </>
+            </form>
           )}
         </div>
       </div>

@@ -158,7 +158,6 @@
 
 /* switch text */
 .auth-switch-action {
-  margin: 0 0 14px;
   color: var(--text-secondary);
   cursor: pointer;
   line-height: 1.35;

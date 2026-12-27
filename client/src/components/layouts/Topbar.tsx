@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import {
   Search,
@@ -31,10 +31,8 @@ const Topbar = ({
   const { user } =
     useAuth();
 
-  const {
-    setOpen,
-    setMode,
-  } = useAuthModal();
+  const { openLogin } =
+    useAuthModal();
 
   const [menuOpen, setMenuOpen] =
     useState(false);
@@ -44,11 +42,11 @@ const Topbar = ({
     setSettingsOpen,
   ] = useState(false);
 
-  const openLogin =
-    () => {
-      setMode("login");
-      setOpen(true);
-    };
+
+  const closeMenu = useCallback(
+    () => setMenuOpen(false),
+    []
+  );
 
   const toggleMenu =
     () => {
@@ -93,6 +91,7 @@ const Topbar = ({
                 )
               }
               placeholder="SEARCH..."
+              aria-label="Search games"
               className="search-input"
             />
           </div>
@@ -107,6 +106,8 @@ const Topbar = ({
             <div className="profile-wrap">
               <button
                 className="profile-trigger"
+                aria-label="Account menu"
+                aria-expanded={menuOpen}
                 onClick={
                   toggleMenu
                 }
@@ -132,6 +133,7 @@ const Topbar = ({
                   onManage={
                     openSettings
                   }
+                  onClose={closeMenu}
                 />
               )}
             </div>
@@ -149,14 +151,13 @@ const Topbar = ({
         </div>
       </div>
 
-      <ProfileSettingsModal
-        isOpen={
-          settingsOpen
-        }
-        onClose={
-          closeSettings
-        }
-      />
+      {settingsOpen && user && (
+        <ProfileSettingsModal
+          onClose={
+            closeSettings
+          }
+        />
+      )}
     </>
   );
 };

@@ -2,16 +2,13 @@ import { Response } from "express";
 
 import { Favorite } from "../models/Favorite.models";
 import { asyncHandler } from "../utils/asyncHandler";
-import { AppError } from "../utils/AppError";
+
 
 export const toggleFavorite = asyncHandler(
   async (req: any, res: Response) => {
     const userId = req.user.id;
     const { appId } = req.body;
 
-    if (!appId) {
-      throw new AppError("appId is required", 400);
-    }
 
     const existing = await Favorite.findOne({
       userId,
@@ -32,7 +29,7 @@ export const toggleFavorite = asyncHandler(
     });
 
     res.json({
-      favortied: true,
+      favorited: true,
     });
   }
 );
@@ -43,7 +40,9 @@ export const getFavorites = asyncHandler(
 
     const favorites = await Favorite.find({
       userId,
-    });
+    })
+      .select("appId")
+      .lean();
 
     res.json(
       favorites.map((item) => item.appId)

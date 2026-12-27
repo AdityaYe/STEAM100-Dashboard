@@ -4,7 +4,7 @@ import { logger } from "../utils/logger";
 
 export const saveTodayHistory =
   async (): Promise<void> => {
-    const games =
+    const { games } =
       await fetchSteamGames();
 
     const today = new Date();
@@ -20,11 +20,8 @@ export const saveTodayHistory =
           },
           update: {
             $set: {
-              ccu: game.ccu,
-              avgPlaytime:
-                game.avgPlaytime,
-              medianPlaytime:
-                game.medianPlaytime,
+              // saved hourly, so the last save holds the full day's peak
+              ccu: game.peak,
             },
           },
           upsert: true,

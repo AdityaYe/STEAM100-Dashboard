@@ -2,21 +2,22 @@ import { useState } from "react";
 import { Filter } from "lucide-react";
 
 import GameRow from "./GameRow";
+import { GENRES } from "../../constants/genres";
 import type { Game } from "../../types/api";
 
 export type SortKey =
   | "ccu"
-  | "avgPlaytime"
-  | "medianPlaytime"
-  | "engagement"
-  | "favorites";
+  | "peak"
+  | "reviewScore";
 
 type SortOrder =
   | "asc"
   | "desc";
 
 interface Props {
+  title: string;
   games: Game[];
+  updatedAt?: string;
   onSelect: (
     appId: number
   ) => void;
@@ -36,19 +37,11 @@ interface Props {
   >;
 }
 
-const GENRES = [
-  "Action",
-  "Adventure",
-  "RPG",
-  "Strategy",
-  "Simulation",
-  "Sports",
-  "Indie",
-  "Casual",
-];
 
 const GameTable = ({
+  title,
   games,
+  updatedAt,
   onSelect,
   favorites,
   onToggleFavorite,
@@ -101,11 +94,16 @@ const GameTable = ({
         <div className="table-head">
           <div className="table-head-copy">
             <h2 className="table-title">
-              TOP 100 STEAM GAMES
+              {title}
             </h2>
 
             <p className="table-subtitle">
-              LAST 14 DAYS OF ACTIVITY
+              <span className="live-dot" />
+              LIVE PLAYERS
+              {updatedAt &&
+                ` · UPDATED ${new Date(
+                  updatedAt
+                ).toLocaleTimeString()}`}
             </p>
           </div>
 
@@ -175,16 +173,7 @@ const GameTable = ({
         </div>
 
         <div className="table-grid table-header-row">
-          <div
-            className="sortable"
-            onClick={() =>
-              handleSort(
-                "favorites"
-              )
-            }
-          >
-            ADD
-          </div>
+          <div>ADD</div>
 
           <div>#</div>
 
@@ -192,29 +181,43 @@ const GameTable = ({
 
           <div>TREND</div>
 
-          <div
-            className="sortable"
-            onClick={() =>
-              handleSort("ccu")
-            }
-          >
-            CONCURRENT
-            PLAYERS(CCU){" "}
-            {getArrow("ccu")}
+          <div>
+            <button
+              type="button"
+              className="sortable"
+              onClick={() =>
+                handleSort("ccu")
+              }
+            >
+              PLAYERS NOW{" "}
+              {getArrow("ccu")}
+            </button>
           </div>
 
-          <div
-            className="sortable"
-            onClick={() =>
-              handleSort(
-                "engagement"
-              )
-            }
-          >
-            ENGAGEMENT{" "}
-            {getArrow(
-              "engagement"
-            )}
+          <div>
+            <button
+              type="button"
+              className="sortable"
+              onClick={() =>
+                handleSort("peak")
+              }
+            >
+              PEAK TODAY{" "}
+              {getArrow("peak")}
+            </button>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              className="sortable"
+              onClick={() =>
+                handleSort("reviewScore")
+              }
+            >
+              REVIEWS{" "}
+              {getArrow("reviewScore")}
+            </button>
           </div>
         </div>
 
@@ -230,8 +233,10 @@ const GameTable = ({
               game={game}
               index={index}
               page={page}
-              favorites={
-                favorites
+              isFavorite={
+                favorites.includes(
+                  game.appId
+                )
               }
               onToggleFavorite={
                 onToggleFavorite

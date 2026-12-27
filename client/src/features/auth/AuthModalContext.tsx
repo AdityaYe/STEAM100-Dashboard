@@ -12,12 +12,7 @@ export type AuthMode =
   | "register";
 
 interface AuthModalContextType {
-  open: boolean;
   mode: AuthMode;
-
-  setOpen: (
-    value: boolean
-  ) => void;
 
   setMode: (
     mode: AuthMode
@@ -25,7 +20,6 @@ interface AuthModalContextType {
 
   openLogin: () => void;
   openRegister: () => void;
-  closeModal: () => void;
 }
 
 const AuthModalContext =
@@ -68,27 +62,26 @@ export const AuthModalProvider = ({
   return (
     <AuthModalContext.Provider
       value={{
-        open,
         mode,
-        setOpen,
         setMode,
         openLogin,
         openRegister,
-        closeModal,
       }}
     >
       {children}
 
-      <LoginModal
-        isOpen={open}
-        onClose={
-          closeModal
-        }
-      />
+      {open && (
+        <LoginModal
+          onClose={
+            closeModal
+          }
+        />
+      )}
     </AuthModalContext.Provider>
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuthModal =
   () => {
     const context =

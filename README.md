@@ -14,7 +14,8 @@ Core metrics include:
 
 - Concurrent Players (CCU)
 - Rolling 14-day activity trends
-- Engagement ratios derived from playtime datasets
+- Today's peak players per game
+- Steam review score, weekly most-played rank and current discount
 - Community ratings and recommendations
 - Personalized favorites management
 
@@ -26,14 +27,14 @@ The application follows a modern client-server architecture with a dedicated fro
 
 ### Analytics Dashboard
 - Tracks the Top 100 games on Steam
-- Daily refreshed activity data
+- Live player counts from Valve's Steam Web API (Valve recounts every 5 minutes)
 - Sortable performance metrics
 - Search and pagination support
 
 ### Trend Visualization
 - 14-day historical sparkline trends
 - Comparative performance indicators
-- Engagement scoring based on average vs median playtime
+- Daily peak player history
 
 ### Authentication System
 - JWT-based authentication
@@ -129,3 +130,43 @@ https://steam-100-dashboard.vercel.app
 ```bash
 git clone https://github.com/AdityaYe/steam100-dashboard.git
 cd steam100-dashboard
+```
+
+### Server
+
+Needs Node.js 20.19 or newer and a MongoDB database. Create `server/.env.local`:
+
+```text
+PORT=5000
+MONGO_URI=
+JWT_SECRET=
+REFRESH_SECRET=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+CLIENT_URL=http://localhost:5173
+```
+
+```bash
+cd server
+npm install
+npm run dev
+```
+
+In production set `NODE_ENV=production`. It selects `.env.production` and turns on the secure cross-site refresh cookie.
+
+### Client
+
+Create `client/.env.local` with `VITE_API_URL=http://localhost:5000`, then:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+### Tests
+
+```bash
+cd server
+npm test
+```

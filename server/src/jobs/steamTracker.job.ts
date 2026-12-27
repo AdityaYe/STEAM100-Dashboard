@@ -5,7 +5,7 @@ import { logger } from "../utils/logger";
 export const startSteamTrackerJob =
   () => {
     cron.schedule(
-      "0 0 * * *",
+      "0 * * * *",
       async () => {
         logger.info(
           "Running daily Steam tracker job..."

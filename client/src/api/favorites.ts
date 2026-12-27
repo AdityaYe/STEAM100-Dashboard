@@ -3,7 +3,7 @@ import api from "./axios";
 export const toggleFavoriteApi =
   async (data: {
     appId: number;
-  }) => {
+  }): Promise<{ favorited: boolean }> => {
     const res = await api.post(
       "/api/favorites",
       data

@@ -6,7 +6,8 @@
   position:fixed;
   right:22px;
   bottom:22px;
-  z-index:99999;
+  /* above the page, below modals (1000) */
+  z-index:900;
 
   display:flex;
   gap:8px;

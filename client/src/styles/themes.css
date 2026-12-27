@@ -350,16 +350,29 @@ SPARKLINES
     inset 0 0 8px rgba(255,107,214,.05);
 }
 
+[data-theme="light"] .recommend-yes {
+  color: #166534;
+}
+
+[data-theme="light"] .recommend-no {
+  color: #991b1b;
+}
+
+[data-theme="light"] .mobile-route-tab.active-item,
+[data-theme="light"] .profile-tab.active {
+  color: #2563eb;
+}
+
 [data-theme="light"] .favorite-btn.active {
   background:
     linear-gradient(
       180deg,
       rgba(255,90,205,.58),
       rgba(180,35,140,.46)
-    );
+    ) !important;
 
-  color: #ffeaff;
-  border-color: #ff6bd6;
+  color: #831843;
+  border-color: #ff6bd6 !important;
 
   box-shadow:
     0 0 10px rgba(255,107,214,.10);

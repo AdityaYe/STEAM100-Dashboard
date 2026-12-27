@@ -9,6 +9,38 @@ import {
 import GameModalStats from "./GameModalStats";
 import GameModalReview from "./GameModalReview";
 
+import type {
+  GameDetails,
+  GameHistoryItem,
+  GameResponse,
+  RatingsData,
+} from "../../types/api";
+
+interface Props {
+  onClose: () => void;
+  game?: GameDetails;
+  isLoading: boolean;
+  error: Error | null;
+  allGamesData?: GameResponse;
+  activeGameId: number;
+  setActiveGameId: (appId: number) => void;
+  developers: string;
+  publishers: string;
+  genres: string;
+  history: GameHistoryItem[];
+  twitchUrl: string;
+  isTruncated: (text: string, limit: number) => boolean;
+  truncate: (text: string, max: number) => string;
+  handleTooltipMove: (e: React.MouseEvent<HTMLElement>) => void;
+  stats?: RatingsData;
+  rating: number;
+  recommended: boolean | null;
+  isFavorited: boolean;
+  handleFavorite: () => void;
+  handleRating: (star: number) => void;
+  handleRecommend: (value: boolean) => void;
+}
+
 const GameModalMain = ({
   onClose,
   game,
@@ -25,20 +57,21 @@ const GameModalMain = ({
   isTruncated,
   truncate,
   handleTooltipMove,
-  statsData,
+  stats,
   rating,
   recommended,
   isFavorited,
   handleFavorite,
   handleRating,
   handleRecommend,
-}: any) => {
+}: Props) => {
   return (
     <div className="modal-overlay">
       <div className="panel game-modal-shell">
         <div className="modal-topbar">
           <button
             className="modal-close-btn"
+            aria-label="Close"
             onClick={onClose}
           >
             ✕
@@ -52,7 +85,7 @@ const GameModalMain = ({
             </div>
 
             {allGamesData?.data?.map(
-              (item: any) => (
+              (item) => (
                 <button
                   key={item.appId}
                   onClick={() =>
@@ -73,7 +106,7 @@ const GameModalMain = ({
                   </div>
 
                   <div className="game-publisher">
-                    CCU:{" "}
+                    Players:{" "}
                     {item.ccu?.toLocaleString()}
                   </div>
                 </button>
@@ -96,7 +129,7 @@ const GameModalMain = ({
               <>
                 <section className="game-top">
                   <img
-                    src={game.image}
+                    src={game.image || undefined}
                     alt={game.name}
                     className="game-img"
                   />
@@ -109,6 +142,8 @@ const GameModalMain = ({
 
                       <div className="price">
                         {game.price}
+                        {game.discount > 0 &&
+                          ` (-${game.discount}%)`}
                       </div>
                     </div>
 
@@ -199,9 +234,15 @@ const GameModalMain = ({
                         </span>
 
                         <div className="icon-row">
-                          <FaWindows />
-                          <FaLinux />
-                          <FaApple />
+                          {game.platforms.windows && (
+                            <FaWindows title="Windows" />
+                          )}
+                          {game.platforms.linux && (
+                            <FaLinux title="Linux" />
+                          )}
+                          {game.platforms.mac && (
+                            <FaApple title="macOS" />
+                          )}
                         </div>
                       </div>
 
@@ -298,10 +339,13 @@ const GameModalMain = ({
 
                 <section className="game-body">
                   <GameModalStats
+                    live={allGamesData?.data.find(
+                      (item) =>
+                        item.appId ===
+                        activeGameId
+                    )}
                     history={history}
-                    statsData={
-                      statsData
-                    }
+                    stats={stats}
                   />
 
                   <GameModalReview

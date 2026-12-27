@@ -28,6 +28,7 @@ describe("Favorite Routes", () => {
       });
 
     expect(res.statusCode).toBe(200);
+    expect(res.body.favorited).toBe(true);
   });
 
   it("gets favorites", async () => {

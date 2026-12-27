@@ -1,150 +1,286 @@
 import axios from "axios";
-import pLimit from "p-limit";
+import { cache as detailsCache } from "../utils/cache";
 import { logger } from "../utils/logger";
 
-export interface Game {
+interface GameDetails {
+  name: string;
+  image: string;
+  description: string;
+  developers: string[];
+  publishers: string[];
+  genres: string[];
+  releaseDate: string;
+  platforms: {
+    windows: boolean;
+    mac: boolean;
+    linux: boolean;
+  };
+  price: string;
+  /** percent off right now, 0 when not on sale */
+  discount: number;
+  /** percent of Steam reviews that are positive, 0 without reviews */
+  reviewScore: number;
+  reviewCount: number;
+}
+
+interface WeeklyRank {
   rank: number;
+  lastRank: number | null;
+}
+
+export interface Game {
   appId: number;
   name: string;
   publisher: string;
-  avgPlaytime: number;
-  medianPlaytime: number;
-  ccu: number;
+  image: string;
   genres: string[];
+  /** players in game right now */
+  ccu: number;
+  /** highest concurrent player count today */
+  peak: number;
+  reviewScore: number;
+  reviewCount: number;
+  /** place in Steam's most played chart; null when not in its top 100 */
+  weekly: WeeklyRank | null;
 }
 
-const limit = pLimit(5);
+interface Snapshot {
+  games: Game[];
+  /** when Steam counted the players */
+  updatedAt: string;
+}
 
-const CACHE_TIME =
-  5 * 60 * 1000;
+const STEAM_API = "https://api.steampowered.com";
+const IMAGE_CDN =
+  "https://shared.akamai.steamstatic.com/store_item_assets/";
 
-const STEAM_TIMEOUT = 5000;
+// Steam recounts every 5 minutes; checking each minute picks that up quickly
+const CACHE_TIME = 60 * 1000;
+const DETAILS_CACHE_SECONDS = 6 * 60 * 60;
+const WEEKLY_CACHE_SECONDS = 60 * 60;
 
-let cache: Game[] | null = null;
+const TAGS_PER_GAME = 20;
+const STRONG_TAGS = 10;
+
+// Steam store tag ids of the genres the client can filter by
+const GENRE_TAGS: Record<number, string> = {
+  9: "Strategy",
+  19: "Action",
+  21: "Adventure",
+  122: "RPG",
+  492: "Indie",
+  597: "Casual",
+  599: "Simulation",
+  701: "Sports",
+};
+
+const STEAM_TIMEOUT = 10_000;
+
+let cache: Snapshot | null = null;
 let lastFetch = 0;
+let pending: Promise<Snapshot> | null = null;
 
-export const fetchSteamGames =
-  async (): Promise<Game[]> => {
-    const now = Date.now();
+// concurrent callers share one refresh instead of each hitting Steam
+export const fetchSteamGames = (): Promise<Snapshot> =>
+  (pending ??= loadGames().finally(() => {
+    pending = null;
+  }));
 
-    if (
-      cache &&
-      now - lastFetch < CACHE_TIME
-    ) {
-      logger.info(
-        "Serving from cache"
-      );
+const loadGames = async (): Promise<Snapshot> => {
+  const now = Date.now();
 
+  if (cache && now - lastFetch < CACHE_TIME) {
+    return cache;
+  }
+
+  try {
+    const { data } = await axios.get(
+      `${STEAM_API}/ISteamChartsService/GetGamesByConcurrentPlayers/v1/`,
+      { timeout: STEAM_TIMEOUT }
+    );
+
+    const ranks: any[] = data?.response?.ranks ?? [];
+
+    if (!ranks.length) {
+      throw new Error("Steam returned no games");
+    }
+
+    const [weekly] = await Promise.all([
+      fetchWeeklyRanks(),
+      loadMissingDetails(ranks.map((rank) => rank.appid)),
+    ]);
+
+    cache = {
+      updatedAt: new Date(
+        data.response.last_update * 1000
+      ).toISOString(),
+      games: ranks.map((rank) => {
+        const details = detailsCache.get<GameDetails>(rank.appid);
+
+        return {
+          appId: rank.appid,
+          name: details?.name ?? `App ${rank.appid}`,
+          publisher: details?.publishers[0] ?? "Unknown",
+          image: details?.image ?? "",
+          genres: details?.genres ?? [],
+          ccu: rank.concurrent_in_game,
+          peak: rank.peak_in_game,
+          reviewScore: details?.reviewScore ?? 0,
+          reviewCount: details?.reviewCount ?? 0,
+          weekly: weekly[rank.appid] ?? null,
+        };
+      }),
+    };
+    lastFetch = now;
+
+    return cache;
+  } catch (error) {
+    logger.error(
+      "Steam charts error:",
+      (error as Error).message
+    );
+
+    if (cache) {
       return cache;
     }
 
-    logger.info(
-      "Fetching from SteamSpy API"
+    throw new Error("Failed to fetch Steam games");
+  }
+};
+
+// An extra: if it fails, the game list still loads without it.
+const fetchWeeklyRanks = async (): Promise<
+  Record<number, WeeklyRank>
+> => {
+  const cached =
+    detailsCache.get<Record<number, WeeklyRank>>("weekly");
+
+  if (cached) {
+    return cached;
+  }
+
+  try {
+    const { data } = await axios.get(
+      `${STEAM_API}/ISteamChartsService/GetMostPlayedGames/v1/`,
+      { timeout: STEAM_TIMEOUT }
     );
 
-    try {
-      const { data } =
-        await axios.get(
-          "https://steamspy.com/api.php?request=top100in2weeks"
-        );
+    const weekly = Object.fromEntries(
+      data.response.ranks.map((item: any) => [
+        item.appid,
+        {
+          rank: item.rank,
+          // Steam sends no positive rank for games new to the chart
+          lastRank:
+            item.last_week_rank > 0 ? item.last_week_rank : null,
+        },
+      ])
+    );
 
-      const gamesArray =
-        Object.values(data);
+    detailsCache.set("weekly", weekly, WEEKLY_CACHE_SECONDS);
 
-      const formatted: Game[] =
-        await Promise.all(
-          gamesArray.map(
-            (
-              game: any,
-              index: number
-            ) =>
-              limit(
-                async () => {
-                  const genres =
-                    await fetchGameGenres(
-                      game.appid
-                    );
+    return weekly;
+  } catch (error) {
+    logger.warn(
+      "Steam weekly chart error:",
+      (error as Error).message
+    );
 
-                  return {
-                    rank:
-                      index + 1,
-                    appId:
-                      game.appid,
-                    name:
-                      game.name,
-                    publisher:
-                      game.publisher ||
-                      "Unknown",
-                    avgPlaytime:
-                      game.average_2weeks ||
-                      0,
-                    medianPlaytime:
-                      game.median_2weeks ||
-                      0,
-                    ccu:
-                      game.ccu || 0,
-                    genres,
-                  };
-                }
-              )
-          )
-        );
+    return {};
+  }
+};
 
-      cache = formatted;
-      lastFetch = now;
+// Tags come strongest first. Weak ones are misleading (Counter-Strike has
+// "Strategy"), so they only count when no strong tag is a genre.
+const getGenres = (tags: number[]): string[] => {
+  const toGenres = (ids: number[]) =>
+    ids.flatMap((id) => GENRE_TAGS[id] ?? []);
 
-      return formatted;
-    } catch (error) {
-      logger.error(
-        "SteamSpy error:",
-        error
-      );
+  const strong = toGenres(tags.slice(0, STRONG_TAGS));
 
-      throw new Error(
-        "Failed to fetch Steam games"
-      );
+  return strong.length ? strong : toGenres(tags).slice(0, 1);
+};
+
+const toNames = (creators: { name: string }[] = []) =>
+  creators.map((creator) => creator.name);
+
+export const fetchGameDetails = async (
+  appId: number
+): Promise<GameDetails | undefined> => {
+  await loadMissingDetails([appId]);
+
+  return detailsCache.get<GameDetails>(appId);
+};
+
+// Store info rarely changes, so only games missing from the cache
+// are looked up, all in one request.
+const loadMissingDetails = async (appIds: number[]) => {
+  const missing = appIds.filter(
+    (appId) => !detailsCache.has(appId)
+  );
+
+  if (!missing.length) {
+    return;
+  }
+
+  const { data } = await axios.get(
+    `${STEAM_API}/IStoreBrowseService/GetItems/v1/`,
+    {
+      timeout: STEAM_TIMEOUT,
+      params: {
+        input_json: JSON.stringify({
+          ids: missing.map((appid) => ({ appid })),
+          context: { language: "english", country_code: "US" },
+          data_request: {
+            include_basic_info: true,
+            include_assets: true,
+            include_release: true,
+            include_platforms: true,
+            include_reviews: true,
+            include_tag_count: TAGS_PER_GAME,
+          },
+        }),
+      },
     }
-  };
+  );
 
-const fetchGameGenres =
-  async (
-    appId: number
-  ): Promise<string[]> => {
-    try {
-      const { data } =
-        await axios.get(
-          `https://store.steampowered.com/api/appdetails?appids=${appId}`,
-          {
-            timeout:
-              STEAM_TIMEOUT,
+  for (const item of data?.response?.store_items ?? []) {
+    if (!item.name) continue;
 
-            headers: {
-              "User-Agent":
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
+    const { asset_url_format: path, header } = item.assets ?? {};
+    const info = item.basic_info ?? {};
+    const released = item.release?.steam_release_date;
+    const reviews = item.reviews?.summary_filtered;
 
-              "Accept-Language":
-                "en-US,en;q=0.9",
+    const details: GameDetails = {
+      name: item.name,
+      image:
+        path && header
+          ? IMAGE_CDN + path.replace("${FILENAME}", header)
+          : "",
+      description: info.short_description ?? "",
+      developers: toNames(info.developers),
+      publishers: toNames(info.publishers),
+      genres: getGenres(item.tagids ?? []),
+      releaseDate: released
+        ? new Date(released * 1000).toLocaleDateString("en-US", {
+            dateStyle: "medium",
+            timeZone: "UTC",
+          })
+        : "N/A",
+      platforms: {
+        windows: !!item.platforms?.windows,
+        mac: !!item.platforms?.mac,
+        linux: !!item.platforms?.steamos_linux,
+      },
+      price: item.is_free
+        ? "Free"
+        : item.best_purchase_option?.formatted_final_price ?? "N/A",
+      discount: item.best_purchase_option?.discount_pct ?? 0,
+      reviewScore: reviews?.percent_positive ?? 0,
+      reviewCount: reviews?.review_count ?? 0,
+    };
 
-              Accept:
-                "application/json",
-            },
-          }
-        );
-
-      const game =
-        data[appId];
-
-      if (!game?.success) {
-        return [];
-      }
-
-      return (
-        game.data.genres?.map(
-          (item: any) =>
-            item.description
-        ) || []
-      );
-    } catch {
-      return [];
-    }
-  };
+    detailsCache.set(item.appid, details, DETAILS_CACHE_SECONDS);
+  }
+};

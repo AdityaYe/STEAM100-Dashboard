@@ -1,4 +1,5 @@
 import api from "./axios";
+import type { RatingsData } from "../types/api";
 
 interface RatingPayload {
   appId: number;
@@ -21,7 +22,7 @@ export const submitRating =
 export const getRatings =
   async (
     appId: number
-  ) => {
+  ): Promise<RatingsData> => {
     const res = await api.get(
       `/api/ratings/${appId}`
     );

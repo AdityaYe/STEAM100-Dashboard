@@ -7,9 +7,8 @@ export interface IGameHistory
   extends Document {
   appId: number;
   date: Date;
+  /** peak concurrent players of the day */
   ccu: number;
-  avgPlaytime: number;
-  medianPlaytime: number;
 }
 
 const gameHistorySchema =
@@ -26,16 +25,6 @@ const gameHistorySchema =
       },
 
       ccu: {
-        type: Number,
-        default: 0,
-      },
-
-      avgPlaytime: {
-        type: Number,
-        default: 0,
-      },
-
-      medianPlaytime: {
         type: Number,
         default: 0,
       },

@@ -3,6 +3,18 @@ import {
   FaThumbsDown,
 } from "react-icons/fa";
 
+import type { GameDetails } from "../../types/api";
+
+interface Props {
+  game: GameDetails;
+  rating: number;
+  recommended: boolean | null;
+  isFavorited: boolean;
+  handleFavorite: () => void;
+  handleRating: (star: number) => void;
+  handleRecommend: (value: boolean) => void;
+}
+
 const stars = [1, 2, 3, 4, 5];
 
 const GameModalReview = ({
@@ -13,7 +25,7 @@ const GameModalReview = ({
   handleFavorite,
   handleRating,
   handleRecommend,
-}: any) => {
+}: Props) => {
   return (
     <div className="game-right">
       <div className="section bordered description-section">
@@ -57,6 +69,7 @@ const GameModalReview = ({
             {stars.map((star) => (
               <button
                 key={star}
+                aria-label={`Rate ${star} out of 5`}
                 onClick={() =>
                   handleRating(
                     star
@@ -74,6 +87,8 @@ const GameModalReview = ({
             Recommend:
 
             <button
+              aria-label="Recommend"
+              aria-pressed={recommended === true}
               className={`thumb-btn up ${
                 recommended === true
                   ? "active"
@@ -89,6 +104,8 @@ const GameModalReview = ({
             </button>
 
             <button
+              aria-label="Do not recommend"
+              aria-pressed={recommended === false}
               className={`thumb-btn down ${
                 recommended === false
                   ? "active"

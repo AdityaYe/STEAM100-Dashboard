@@ -1,10 +1,15 @@
 import axios from "axios";
 
+export const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000";
+
+export const AUTH_EXPIRED_EVENT = "auth:expired";
+
 const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL ||
-    "http://localhost:5000",
-  timeout: 5000,
+  baseURL: API_URL,
+  // a cold server fetches 100 games from Steam before its first reply
+  timeout: 20000,
   withCredentials: true,
 });
 
@@ -22,29 +27,65 @@ api.interceptors.request.use(
   }
 );
 
+let refreshing: Promise<void> | null = null;
+
+// parallel 401s share one refresh call
+const refreshToken = () =>
+  (refreshing ??= axios
+    .post(`${API_URL}/api/auth/refresh`, null, {
+      timeout: 20000,
+      withCredentials: true,
+    })
+    .then((res) => {
+      // the user may have logged out while this was in flight
+      if (localStorage.getItem("token")) {
+        localStorage.setItem("token", res.data.token);
+      }
+    })
+    .finally(() => {
+      refreshing = null;
+    }));
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    const status =
-      error.response?.status;
-
-    const url =
-      error.config?.url || "";
+  async (error) => {
+    const config = error.config;
 
     if (
-      status === 401 &&
-      url.includes("/api/auth/me")
+      error.response?.status !== 401 ||
+      !config ||
+      config.retried ||
+      !localStorage.getItem("token")
     ) {
-      localStorage.removeItem(
-        "token"
-      );
-      localStorage.removeItem(
-        "user"
-      );
+      return Promise.reject(error);
     }
 
-    return Promise.reject(error);
+    try {
+      await refreshToken();
+    } catch (refreshError) {
+      // only a rejected session logs the user out, not a network failure
+      if (
+        axios.isAxiosError(refreshError) &&
+        refreshError.response?.status === 401
+      ) {
+        window.dispatchEvent(
+          new Event(AUTH_EXPIRED_EVENT)
+        );
+      }
+
+      return Promise.reject(error);
+    }
+
+    return api({ ...config, retried: true });
   }
 );
+
+export const getErrorMessage = (
+  error: unknown,
+  fallback: string
+): string =>
+  (axios.isAxiosError(error) &&
+    error.response?.data?.message) ||
+  fallback;
 
 export default api;

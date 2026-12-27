@@ -10,13 +10,7 @@ import {
   getGameHistory,
 } from "../../api/games";
 
-import {
-  toggleFavoriteApi,
-} from "../../api/favorites";
-
 import Sparkline from "./Sparkline";
-import { useProtectedAction } from "../../hooks/useProtectedAction";
-import toast from "react-hot-toast";
 
 import type {
   Game,
@@ -24,10 +18,6 @@ import type {
   GameDetails,
 } from "../../types/api";
 
-const getImage = (
-  appId: number
-) =>
-  `https://cdn.cloudflare.steamstatic.com/steam/apps/${appId}/header.jpg`;
 
 const formatNumber = (
   num: number
@@ -40,7 +30,7 @@ interface Props {
   game: Game;
   index: number;
   page: number;
-  favorites: number[];
+  isFavorite: boolean;
   onToggleFavorite: (
     appId: number
   ) => void;
@@ -53,7 +43,7 @@ const GameRow = ({
   game,
   index,
   page,
-  favorites,
+  isFavorite,
   onToggleFavorite,
   onSelect,
 }: Props) => {
@@ -79,64 +69,15 @@ const GameRow = ({
       10,
   });
 
-  const isFavorite =
-    favorites.includes(
-      game.appId
-    );
-
-  const engagement =
-    game.avgPlaytime > 0
-      ? (
-          game.medianPlaytime /
-          game.avgPlaytime
-        ).toFixed(2)
-      : "-";
 
   const rank =
     (page - 1) * 10 +
     index +
     1;
 
-  const {runProtected} = useProtectedAction();
-
-  const handleFavorite = (
-  appId: number
-) => {
-  runProtected(
-    async () => {
-      await toggleFavoriteApi({
-        appId,
-      });
-
-      onToggleFavorite(appId);
-
-      toast.success(
-        favorites.includes(appId)
-          ? "Removed from favorites"
-          : "Added to favorites"
-      );
-    }
-  );
-};
 
   const prefetchGameData =
     () => {
-      queryClient.prefetchQuery<
-        GameHistoryItem[]
-      >({
-        queryKey: [
-          "history",
-          game.appId,
-        ],
-        queryFn: () =>
-          getGameHistory(
-            game.appId
-          ),
-        staleTime:
-          1000 *
-          60 *
-          10,
-      });
 
       queryClient.prefetchQuery<
         GameDetails
@@ -172,12 +113,15 @@ const GameRow = ({
             : ""
         }`}
       >
-        <div
+        <button
+          type="button"
           className="game-fav"
+          aria-label={`Favorite ${game.name}`}
+          aria-pressed={isFavorite}
           onClick={(e) => {
             e.stopPropagation();
 
-            handleFavorite(
+            onToggleFavorite(
               game.appId
             );
           }}
@@ -185,7 +129,7 @@ const GameRow = ({
           {isFavorite
             ? "♥" 
             : "♡"}
-        </div>
+        </button>
 
         <div className="game-mobile-title">
           <div className="game-rank">
@@ -194,18 +138,20 @@ const GameRow = ({
 
           <div className="game-info">
             <img
-              src={getImage(
-                game.appId
-              )}
+              src={game.image || undefined}
               alt={game.name}
               className="game-thumb"
               loading="lazy"
             />
 
             <div className="game-meta">
-              <div className="game-name">
+              {/* the click bubbles to the row; the button adds keyboard access */}
+              <button
+                type="button"
+                className="game-name"
+              >
                 {game.name}
-              </div>
+              </button>
 
               <div className="game-publisher">
                 {game.publisher ||
@@ -235,7 +181,18 @@ const GameRow = ({
           </div>
 
           <div className="game-eng">
-            {engagement}
+            {formatNumber(
+              game.peak
+            )}
+          </div>
+
+          <div
+            className="game-eng game-reviews"
+            title={`${game.reviewCount.toLocaleString()} Steam reviews`}
+          >
+            {game.reviewCount
+              ? `${game.reviewScore}%`
+              : "-"}
           </div>
         </div>
       </div>

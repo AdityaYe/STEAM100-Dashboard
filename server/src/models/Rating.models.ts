@@ -47,6 +47,8 @@ ratingSchema.index(
   { unique: true }
 );
 
+ratingSchema.index({ appId: 1 });
+
 export const Rating =
   mongoose.model<IRating>(
     "Rating",

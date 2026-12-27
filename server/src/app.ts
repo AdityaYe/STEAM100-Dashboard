@@ -14,7 +14,7 @@ import ratingRoutes from "./routes/rating.routes";
 import favoriteRoutes from "./routes/favorite.routes";
 
 import { errorHandler } from "./middleware/error.middleware";
-import { authLimiter, actionLimiter, publicLimiter } from "./middleware/rateLimit.middleware";
+import { actionLimiter, publicLimiter } from "./middleware/rateLimit.middleware";
 
 import "./config/passport";
 
@@ -33,7 +33,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error("CORS blocked"));
+        callback(null, false);
       }
     },
     credentials: true,
@@ -41,6 +41,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(cookieParser());
 app.set("trust proxy", 1);
 
 /* routes */
@@ -63,14 +64,6 @@ app.use(
   favoriteRoutes
 );
 
-app.use(
-  helmet({
-    crossOriginResourcePolicy: false,
-    contentSecurityPolicy: false,
-  })
-);
-
-app.use(cookieParser());
 
 app.use(errorHandler);
 

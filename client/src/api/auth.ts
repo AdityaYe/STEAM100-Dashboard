@@ -28,6 +28,9 @@ export const registerUser = async (
   return res.data;
 };
 
+export const logoutUser = () =>
+  api.post("/api/auth/logout");
+
 export const updateProfile = async (
   username: string
 ) => {

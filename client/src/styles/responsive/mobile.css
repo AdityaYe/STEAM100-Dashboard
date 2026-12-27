@@ -458,7 +458,7 @@
   .game-mobile-stats{
     grid-area:stats;
     display:grid;
-    grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns:repeat(3, minmax(0, 1fr));
     gap:10px;
     width:100%;
     min-width:0;
@@ -557,7 +557,7 @@
     align-items:center;
     justify-content:center;
     min-height:56px;
-    padding:10px;
+    padding:10px 4px;
     border:1px solid var(--border);
     border-radius:0;
     background:var(--panel);
@@ -580,7 +580,7 @@
   }
 
   .game-ccu::before{
-    content:"CCU";
+    content:"PLAYERS NOW";
     margin-bottom:5px;
     color:var(--text-secondary);
     font-size:10px;
@@ -589,12 +589,16 @@
   }
 
   .game-eng::before{
-    content:"ENGAGEMENT";
+    content:"PEAK TODAY";
     margin-bottom:5px;
     color:var(--text-secondary);
     font-size:10px;
     letter-spacing:.12em;
     width:100%;
+  }
+
+  .game-reviews::before{
+    content:"REVIEWS";
   }
 
   .pagination-row{

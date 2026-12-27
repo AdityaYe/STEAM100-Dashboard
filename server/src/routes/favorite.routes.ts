@@ -6,6 +6,8 @@ import {
 } from "../controllers/favorite.controller";
 
 import { protect } from "../middleware/auth.middleware";
+import { validate } from "../middleware/validate.middleware";
+import { appIdSchema } from "../validators/game.schema";
 
 const router = Router();
 
@@ -18,6 +20,7 @@ router.get(
 router.post(
   "/",
   protect,
+  validate(appIdSchema),
   toggleFavorite
 );
 

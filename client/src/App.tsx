@@ -1,31 +1,25 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import MainLayout from "./components/layouts/MainLayout";
-import { useEffect, useState } from "react";
-import { useAuth } from "./features/auth/AuthContext";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 type Theme = "light" | "dark" | "retro";
 
+const getSavedTheme = (): Theme => {
+  const saved = localStorage.getItem("theme");
+
+  return saved === "light" || saved === "dark"
+    ? saved
+    : "retro";
+};
+
 function App() {
-  const [theme, setTheme] = useState<Theme>("retro");
-  const { authLoading } = useAuth();
+  const [theme, setTheme] = useState<Theme>(getSavedTheme);
 
-  useEffect(() => {
-    const initial: Theme = "retro";
-
-    setTheme(initial);
-    applyTheme(initial);
-  }, []);
-
-  const applyTheme = (t: Theme) => {
-    document.documentElement.setAttribute("data-theme", t);
-    localStorage.setItem("theme", t);
-  };
-
-  const changeTheme = (t: Theme) => {
-    setTheme(t);
-    applyTheme(t);
-  };
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }, [theme]);
 
   const renderThemeSwitcher =
     (placement: "desktop" | "mobile") => (
@@ -36,7 +30,7 @@ function App() {
         {/* LIGHT */}
         <button
           type="button"
-          onClick={() => changeTheme("light")}
+          onClick={() => setTheme("light")}
           className={`theme-key theme-btn--light ${
             theme === "light" ? "active" : ""
           }`}
@@ -56,7 +50,7 @@ function App() {
         {/* DARK */}
         <button
           type="button"
-          onClick={() => changeTheme("dark")}
+          onClick={() => setTheme("dark")}
           className={`theme-key theme-btn--dark ${
             theme === "dark" ? "active" : ""
           }`}
@@ -78,7 +72,7 @@ function App() {
         {/* RETRO */}
         <button
           type="button"
-          onClick={() => changeTheme("retro")}
+          onClick={() => setTheme("retro")}
           className={`theme-key theme-btn--retro ${
             theme === "retro" ? "active" : ""
           }`}
@@ -114,11 +108,9 @@ function App() {
   const move = (
     e: MouseEvent
   ) => {
-    burn.style.left =
-      `${e.clientX - 75}px`;
-
-    burn.style.top =
-      `${e.clientY - 75}px`;
+    // transform moves the layer without a layout pass
+    burn.style.transform =
+      `translate(${e.clientX - 75}px, ${e.clientY - 75}px)`;
   };
 
   window.addEventListener(
@@ -133,9 +125,6 @@ function App() {
     );
 }, []);
 
-if (authLoading) {
-  return null;
-}
 
   return (
     <>
@@ -156,6 +145,7 @@ if (authLoading) {
       >
       <Route index element={<Dashboard />}/>
       <Route path="favorites" element={<Dashboard />}/>
+          <Route path="*" element={<Navigate to="/" replace />}/>
       </Route>
     </Routes>
   </>

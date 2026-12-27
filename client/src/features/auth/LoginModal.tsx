@@ -1,6 +1,7 @@
 import {
   useState,
   type ChangeEvent,
+  type FormEvent,
 } from "react";
 
 import {
@@ -8,12 +9,18 @@ import {
   registerUser,
 } from "../../api/auth";
 
+import {
+  API_URL,
+  getErrorMessage,
+} from "../../api/axios";
+
 import { useAuth } from "./AuthContext";
 import { useAuthModal } from "./AuthModalContext";
 import toast from "react-hot-toast";
+import { useEscape } from "../../hooks/useEscape";
 
 interface LoginModalProps {
-  isOpen: boolean;
+
   onClose: () => void;
 }
 
@@ -31,11 +38,7 @@ type FormField =
   keyof LoginForm;
 
 const GOOGLE_URL =
-  `${
-    import.meta.env
-      .VITE_API_URL ||
-    "http://localhost:5000"
-  }/api/auth/google`;
+  `${API_URL}/api/auth/google`;
 
 const initialForm: LoginForm = {
   username: "",
@@ -44,7 +47,7 @@ const initialForm: LoginForm = {
 };
 
 const LoginModal = ({
-  isOpen,
+
   onClose,
 }: LoginModalProps) => {
   const { login } =
@@ -55,6 +58,8 @@ const LoginModal = ({
     setMode,
   } =
     useAuthModal();
+
+  useEscape(onClose);
 
   const [
     isSubmitting,
@@ -97,7 +102,11 @@ const LoginModal = ({
   };
 
   const handleSubmit =
-    async () => {
+    async (
+      e: FormEvent
+    ) => {
+      e.preventDefault();
+
       try {
         setIsSubmitting(
           true
@@ -113,36 +122,30 @@ const LoginModal = ({
               );
 
         login(res);
-
-        setTimeout(
-          () => {
-            onClose();
-          },
-          0
-        );
-      } catch (err: any) {
+        onClose();
+      } catch (err) {
         toast.error(
-          err?.response
-            ?.data
-            ?.message ||
+          getErrorMessage(
+            err,
             "Authentication failed"
+          )
         );
-      } finally {
+
         setIsSubmitting(
           false
         );
       }
     };
 
-  if (!isOpen) {
-    return null;
-  }
-
   return (
     <div className="auth-modal-overlay">
-      <div className="auth-modal">
+      <form
+        className="auth-modal"
+        onSubmit={handleSubmit}
+      >
         <div className="auth-modal-topbar">
           <button
+            type="button"
             onClick={onClose}
             className="auth-close-btn"
             aria-label="Close"
@@ -163,6 +166,11 @@ const LoginModal = ({
               form.username
             }
             placeholder="Username"
+            aria-label="Username"
+            autoComplete="username"
+            required
+            minLength={3}
+            maxLength={30}
             className="auth-input"
             onChange={handleInput(
               "username"
@@ -172,7 +180,11 @@ const LoginModal = ({
 
         <input
           value={form.email}
+          type="email"
           placeholder="Email"
+          aria-label="Email"
+          autoComplete="email"
+          required
           className="auth-input"
           onChange={handleInput(
             "email"
@@ -185,6 +197,16 @@ const LoginModal = ({
           }
           type="password"
           placeholder="Password"
+          aria-label="Password"
+          autoComplete={
+            isRegister
+              ? "new-password"
+              : "current-password"
+          }
+          required
+          minLength={
+            isRegister ? 6 : undefined
+          }
           className="auth-input"
           onChange={handleInput(
             "password"
@@ -192,9 +214,7 @@ const LoginModal = ({
         />
 
         <button
-          onClick={
-            handleSubmit
-          }
+          type="submit"
           disabled={
             isSubmitting
           }
@@ -219,7 +239,8 @@ const LoginModal = ({
             <>
               Already have an
               account?{" "}
-              <span
+              <button
+                type="button"
                 className="auth-switch-action"
                 onClick={() =>
                   switchMode(
@@ -228,12 +249,13 @@ const LoginModal = ({
                 }
               >
                 Login
-              </span>
+              </button>
             </>
           ) : (
             <>
               New user?{" "}
-              <span
+              <button
+                type="button"
                 className="auth-switch-action"
                 onClick={() =>
                   switchMode(
@@ -242,11 +264,11 @@ const LoginModal = ({
                 }
               >
                 Register
-              </span>
+              </button>
             </>
           )}
         </p>
-      </div>
+      </form>
     </div>
   );
 };

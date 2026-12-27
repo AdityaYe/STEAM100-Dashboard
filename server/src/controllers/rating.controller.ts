@@ -2,48 +2,25 @@ import { Response } from "express";
 
 import { Rating } from "../models/Rating.models";
 import { asyncHandler } from "../utils/asyncHandler";
-import { AppError } from "../utils/AppError";
 
 export const upsertRating = asyncHandler(
   async (req: any, res: Response) => {
-    const userId = req.user._id;
-    const { appId } = req.body;
-
-    if (!userId) {
-      throw new AppError("Unauthorized", 401);
-    }
+    const { appId, rating, recommended } = req.body;
 
     const update: any = {};
     const unset: any = {};
 
-    if ("rating" in req.body) {
-      const rating = req.body.rating;
-
-      if (
-        rating === undefined ||
-        rating === null ||
-        rating === 0
-      ) {
-        unset.rating = "";
-      } else {
-        update.rating = Number(rating);
-      }
+    if (rating) {
+      update.rating = rating;
+    } else if (rating !== undefined) {
+      unset.rating = "";
     }
 
-    if ("recommended" in req.body) {
-      const recommended = req.body.recommended;
-
-      if (recommended === null) {
-        unset.recommended = "";
-      } else {
-        update.recommended = recommended;
-      }
+    if (recommended === null) {
+      unset.recommended = "";
+    } else if (recommended !== undefined) {
+      update.recommended = recommended;
     }
-
-    const query = {
-      userId,
-      appId: Number(appId),
-    };
 
     const payload: any = {};
 
@@ -57,11 +34,11 @@ export const upsertRating = asyncHandler(
 
     const updated =
       await Rating.findOneAndUpdate(
-        query,
+        { userId: req.user._id, appId },
         payload,
         {
           upsert: true,
-          new: true,
+          returnDocument: "after",
         }
       );
 
@@ -73,97 +50,53 @@ export const getGameRatings = asyncHandler(
   async (req: any, res: Response) => {
     const appId = Number(req.params.appId);
 
-    const ratings = await Rating.find({ appId });
+    const countIf = (condition: object) => ({
+      $sum: { $cond: [condition, 1, 0] },
+    });
 
-    const ratingEntries = ratings.filter(
-      (item: any) =>
-        item.rating !== undefined &&
-        item.rating !== null
-    );
+    const [[stats], userEntry] = await Promise.all([
+      Rating.aggregate([
+        { $match: { appId } },
+        {
+          $group: {
+            _id: null,
+            avg: { $avg: "$rating" },
+            total: countIf({ $isNumber: "$rating" }),
+            positive: countIf({ $eq: ["$recommended", true] }),
+            negative: countIf({ $eq: ["$recommended", false] }),
+          },
+        },
+      ]),
+      req.user
+        ? Rating.findOne({ userId: req.user._id, appId }).lean()
+        : null,
+    ]);
 
-    const total = ratingEntries.length;
-
-    const avg =
-      total > 0
-        ? ratingEntries.reduce(
-            (sum: number, item: any) =>
-              sum + Number(item.rating || 0),
-            0
-          ) / total
-        : 0;
-
-    const recEntries = ratings.filter(
-      (item: any) =>
-        item.recommended !== undefined &&
-        item.recommended !== null
-    );
-
-    const positive = recEntries.filter(
-      (item: any) =>
-        item.recommended === true
-    ).length;
-
-    const negative = recEntries.filter(
-      (item: any) =>
-        item.recommended === false
-    ).length;
-
-    const totalVotes =
-      positive + negative;
-
-    const recommendPercent =
-      totalVotes > 0
-        ? Math.round(
-            (positive / totalVotes) * 100
-          )
-        : 50;
-
-    let userRating = null;
-    let userRecommended = null;
-
-    if (req.user) {
-      const userEntry =
-        await Rating.findOne({
-          userId: req.user._id,
-          appId,
-        });
-
-      if (userEntry) {
-        userRating =
-          userEntry.rating ?? null;
-
-        userRecommended =
-          userEntry.recommended ?? null;
-      }
-    }
+    const avg = stats?.avg ?? 0;
+    const positive = stats?.positive ?? 0;
+    const negative = stats?.negative ?? 0;
+    const totalVotes = positive + negative;
 
     res.json({
       avgRating: Number(avg.toFixed(1)),
-      total,
+      total: stats?.total ?? 0,
       positive,
       negative,
-      recommendPercent,
-      userRating,
-      userRecommended,
+      recommendPercent:
+        totalVotes > 0
+          ? Math.round((positive / totalVotes) * 100)
+          : 50,
+      userRating: userEntry?.rating ?? null,
+      userRecommended: userEntry?.recommended ?? null,
     });
   }
 );
 
 export const clearRating = asyncHandler(
   async (req: any, res: Response) => {
-    const userId = req.user._id;
-    const { appId } = req.body;
-
-    if (!userId) {
-      throw new AppError(
-        "Unauthorized",
-        401
-      );
-    }
-
     await Rating.findOneAndDelete({
-      userId,
-      appId: Number(appId),
+      userId: req.user._id,
+      appId: req.body.appId,
     });
 
     res.json({

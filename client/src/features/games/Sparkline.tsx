@@ -1,76 +1,28 @@
 import { memo } from "react";
 
-type SparkRow = {
-  date: string;
-  avgPlaytime: number;
-  medianPlaytime: number;
-};
+import type { GameHistoryItem } from "../../types/api";
 
 interface Props {
-  data: SparkRow[];
+  data: GameHistoryItem[];
 }
 
-const Sparkline = ({
-  data,
-}: Props) => {
-  const values = data.map(
-    (item) =>
-      item.avgPlaytime > 0
-        ? item.medianPlaytime /
-          item.avgPlaytime
-        : 0
-  );
-
+const Sparkline = ({ data }: Props) => {
+  const values = data.map((item) => item.ccu);
   const max = Math.max(...values);
   const min = Math.min(...values);
 
-  const transformed =
-    data.map(
-      (item, index) => {
-        const value =
-          values[index];
-
-        return {
-          ...item,
-          engagement:
-            max !== min
-              ? (value - min) /
-                (max - min)
-              : 0,
-        };
-      }
-    );
-
-  const chartData =
-    transformed.length > 1 &&
-    max !== min
-      ? transformed
-      : [
-          { engagement: 0.35 },
-          { engagement: 0.68 },
-          { engagement: 0.48 },
-          { engagement: 0.78 },
-        ];
-
   const points =
-    chartData
-      .map(
-        (item, index) => {
-          const x =
-            chartData.length > 1
-              ? (index /
-                  (chartData.length - 1)) *
-                100
-              : 50;
+    values.length > 1 && max !== min
+      ? values
+          .map((value, index) => {
+            const x = (index / (values.length - 1)) * 100;
+            const y = 90 - ((value - min) / (max - min)) * 80;
 
-          const y =
-            90 -
-            item.engagement * 80;
-
-          return `${x},${y}`;
-        }
-      )
-      .join(" ");
+            return `${x},${y}`;
+          })
+          .join(" ")
+      : // no variation to plot yet: draw a flat line
+        "0,50 100,50";
 
   return (
     <div className="sparkline-container">

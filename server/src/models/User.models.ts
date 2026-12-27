@@ -11,10 +11,7 @@ export interface IUser
   email: string;
   password?: string;
   googleId?: string;
-
-  comparePassword: (
-    enteredPassword: string
-  ) => Promise<boolean>;
+  sessionsValidFrom?: Date;
 }
 
 const userSchema =
@@ -29,7 +26,6 @@ const userSchema =
         type: String,
         required: true,
         unique: true,
-        index: true,
       },
 
       password: {
@@ -39,9 +35,22 @@ const userSchema =
       googleId: {
         type: String,
       },
+
+      // tokens issued before this moment are rejected
+      sessionsValidFrom: {
+        type: Date,
+      },
     },
     {
       timestamps: true,
+      toJSON: {
+        // never send the hash to a client
+        transform: (_doc, ret) => {
+          delete ret.password;
+          delete ret.sessionsValidFrom;
+          return ret;
+        },
+      },
     }
   );
 
@@ -60,18 +69,18 @@ userSchema.pre(
   }
 );
 
-userSchema.methods.comparePassword =
-  function (
-    enteredPassword: string
-  ) {
-    return bcrypt.compare(
-      enteredPassword,
-      this.password
-    );
-  };
 
 export const User =
   mongoose.model<IUser>(
     "User",
     userSchema
   );
+
+// Emails differ only by case for the same person. The exact match comes
+// first: it uses the index, and older accounts may differ by case alone.
+export const findUserByEmail = async (email: string) =>
+  (await User.findOne({ email })) ??
+  User.findOne({ email }).collation({
+    locale: "en",
+    strength: 2,
+  });

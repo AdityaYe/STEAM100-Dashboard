@@ -3,6 +3,7 @@ import {
   Outlet,
   useLocation,
   useNavigate,
+  useSearchParams,
 } from "react-router-dom";
 
 import {
@@ -23,15 +24,26 @@ const MainLayout = ({
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [searchParams] =
+    useSearchParams();
+
   const [
     selectedGenres,
     setSelectedGenres,
   ] = useState<string[]>(
-    []
+    () =>
+      searchParams
+        .get("genres")
+        ?.split(",")
+        .filter(Boolean) ?? []
   );
 
   const [search, setSearch] =
-    useState("");
+    useState(
+      () =>
+        searchParams.get("search") ??
+        ""
+    );
 
   const isActive = (
     path: string
@@ -102,6 +114,7 @@ const MainLayout = ({
               selectedGenres,
               setSelectedGenres,
               search,
+              setSearch,
             }}
           />
         </div>

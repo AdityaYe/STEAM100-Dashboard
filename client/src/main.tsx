@@ -35,6 +35,10 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   toastOptions={{
     duration: 2400,
     icon: null,
+    className: "app-toast",
+    error: {
+      className: "app-toast error",
+    },
 
     style: {
       background: "transparent",

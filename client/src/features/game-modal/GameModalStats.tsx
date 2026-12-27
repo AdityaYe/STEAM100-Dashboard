@@ -5,29 +5,29 @@ import {
 
 import SingleMetricChart from "../games/SingleMetricChart";
 
+import type {
+  Game,
+  GameHistoryItem,
+  RatingsData,
+} from "../../types/api";
+
+interface Props {
+  live?: Game;
+  history: GameHistoryItem[];
+  stats?: RatingsData;
+}
+
 const GameModalStats = ({
+  live,
   history,
-  statsData,
-}: any) => {
-  const avgRating =
-    Number(
-      statsData.avgRating ?? 0
-    );
-
-  const total =
-    Number(
-      statsData.total ?? 0
-    );
-
-  const positive =
-    Number(
-      statsData.positive ?? 0
-    );
-
-  const negative =
-    Number(
-      statsData.negative ?? 0
-    );
+  stats,
+}: Props) => {
+  const {
+    avgRating = 0,
+    total = 0,
+    positive = 0,
+    negative = 0,
+  } = stats ?? {};
 
   const totalVotes =
     positive + negative;
@@ -38,6 +38,11 @@ const GameModalStats = ({
           totalVotes) *
         100
       : 50;
+
+  const weekly = live?.weekly;
+  const climbed = weekly?.lastRank
+    ? weekly.lastRank - weekly.rank
+    : 0;
 
   return (
     <div className="game-left">
@@ -122,9 +127,8 @@ const GameModalStats = ({
 
         <SingleMetricChart
           data={history}
-          dataKey="ccu"
           color="#00FFC6"
-          title="Concurrent Players"
+          title="Daily Peak Players"
         />
 
         <div
@@ -134,19 +138,54 @@ const GameModalStats = ({
               "1fr 1fr",
           }}
         >
-          <SingleMetricChart
-            data={history}
-            dataKey="avgPlaytime"
-            color="#3b82f6"
-            title="Average Playtime"
-          />
+          <div className="chart-container live-stat">
+            <strong>
+              {live?.ccu.toLocaleString() ?? "-"}
+            </strong>
+            <span>
+              <span className="live-dot" />
+              PLAYERS NOW
+            </span>
+          </div>
 
-          <SingleMetricChart
-            data={history}
-            dataKey="medianPlaytime"
-            color="#f59e0b"
-            title="Median Playtime"
-          />
+          <div className="chart-container live-stat">
+            <strong>
+              {live?.peak.toLocaleString() ?? "-"}
+            </strong>
+            <span>PEAK TODAY</span>
+          </div>
+
+          <div className="chart-container live-stat">
+            <strong>
+              {live?.reviewCount
+                ? `${live.reviewScore}%`
+                : "-"}
+            </strong>
+            <span>
+              {live?.reviewCount
+                ? `OF ${live.reviewCount.toLocaleString()} REVIEWS POSITIVE`
+                : "NO REVIEWS YET"}
+            </span>
+          </div>
+
+          <div className="chart-container live-stat">
+            <strong>
+              {weekly
+                ? `#${weekly.rank}`
+                : "-"}
+            </strong>
+            <span>
+              MOST PLAYED
+              {weekly &&
+                (!weekly.lastRank
+                  ? " · NEW"
+                  : climbed > 0
+                  ? ` · UP ${climbed} THIS WEEK`
+                  : climbed < 0
+                  ? ` · DOWN ${-climbed} THIS WEEK`
+                  : " · SAME AS LAST WEEK")}
+            </span>
+          </div>
         </div>
       </div>
     </div>

@@ -23,6 +23,7 @@ import { validate } from "../middleware/validate.middleware";
 import { authLimiter, actionLimiter } from "../middleware/rateLimit.middleware";
 
 import { protect } from "../middleware/auth.middleware";
+import { setRefreshCookie } from "../utils/token";
 
 const router = Router();
 
@@ -53,6 +54,12 @@ router.post(
   "/refresh",
   authLimiter,
   refreshToken
+);
+
+router.post(
+  "/logout",
+  actionLimiter,
+  logout
 );
 
 router.patch(
@@ -105,6 +112,8 @@ router.get(
       { expiresIn: "7d" }
     );
 
+    setRefreshCookie(res, user._id.toString());
+
     const referer =
       req.get("referer") || "";
 
@@ -116,8 +125,9 @@ router.get(
         ? LOCAL_URL
         : PROD_URL || LOCAL_URL;
 
+    // fragment, so the token never reaches server logs or Referer headers
     res.redirect(
-      `${redirectUrl}/?token=${token}`
+      `${redirectUrl}/#token=${token}`
     );
   }
 );

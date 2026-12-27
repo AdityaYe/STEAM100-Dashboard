@@ -41,11 +41,12 @@
   display:grid;
   grid-template-columns:
     80px
-    200px
-    2fr
-    1fr
-    300px
+    60px
+    minmax(0, 2.4fr)
     140px
+    1fr
+    1fr
+    110px
     !important;
   align-items:center;
   gap:0;
@@ -64,13 +65,16 @@
 
 .table-header-row > div:nth-child(4),
 .table-header-row > div:nth-child(5),
-.table-header-row > div:nth-child(6){
+.table-header-row > div:nth-child(6),
+.table-header-row > div:nth-child(7){
   justify-self:start;
   text-align:left;
 }
 
 
 .sortable{
+  letter-spacing:inherit;
+  text-transform:inherit;
   cursor:pointer;
   user-select:none;
 }
@@ -154,6 +158,24 @@
   height:12px;
 }
 
+.live-dot{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  margin-right:7px;
+  border-radius:50%;
+  background:#22c55e;
+  animation:livePulse 2s ease-in-out infinite;
+}
+
+@keyframes livePulse{
+  50%{ opacity:.3; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .live-dot{ animation:none; }
+}
+
 .status-dot{
   width:6px;
   height:6px;
@@ -205,9 +227,10 @@
   grid-template-columns:
     80px
     60px
-    2fr
-    1.2fr
-    270px
+    minmax(0, 2.4fr)
+    140px
+    1fr
+    1fr
     110px
     !important;
   align-items:center;
@@ -265,6 +288,10 @@
 }
 
 .game-name{
+  display:block;
+  max-width:100%;
+  text-align:left;
+  cursor:inherit;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;

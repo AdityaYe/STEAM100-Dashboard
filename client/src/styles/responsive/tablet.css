@@ -9,7 +9,7 @@ TABLE
 
 .game-row{
   display:grid !important;
-  grid-template-columns:52px 44px minmax(240px,1fr) 120px !important;
+  grid-template-columns:52px 44px minmax(200px,1fr) 120px 80px !important;
   column-gap:22px;
 }
 
@@ -48,7 +48,10 @@ TABLE
 
 .game-ccu{
   grid-column:4;
-  justify-content:flex-end;
+}
+
+.game-eng:not(.game-reviews){
+  display:none;
 }
 
 .table-header-row{
@@ -56,8 +59,9 @@ TABLE
   grid-template-columns:
     52px
     44px
-    minmax(240px,1fr)
-    120px !important;
+    minmax(200px,1fr)
+    120px
+    80px !important;
 
   column-gap:22px;
   align-items:center;
@@ -72,9 +76,6 @@ TABLE
 /* CCU header */
 .table-header-row > div:nth-child(5){
   grid-column:4;
-  margin-left:0 !important;
-  justify-self:end;
-  text-align:right;
   white-space:nowrap;
 }
 

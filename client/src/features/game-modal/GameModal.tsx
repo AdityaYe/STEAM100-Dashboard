@@ -1,15 +1,15 @@
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useState } from "react";
 
 import { useQuery } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+
+import { getErrorMessage } from "../../api/axios";
 
 import {
   getAllGames,
   getGameDetails,
   getGameHistory,
+  LIVE_QUERY_OPTIONS,
 } from "../../api/games";
 
 import {
@@ -17,11 +17,8 @@ import {
   submitRating,
 } from "../../api/ratings";
 
-import {
-  toggleFavoriteApi,
-} from "../../api/favorites";
-
-import { useGameStore } from "../../store/useGameStore";
+import { useEscape } from "../../hooks/useEscape";
+import { useFavorites } from "../../hooks/useFavorites";
 import { useProtectedAction } from "../../hooks/useProtectedAction";
 
 import GameModalMain from "./GameModalMain";
@@ -30,250 +27,25 @@ import type {
   GameDetails,
   GameHistoryItem,
   GameResponse,
+  RatingsData,
 } from "../../types/api";
 
-interface RatingsData {
-  averageRating?: number;
-  totalRatings?: number;
-  recommendPercent?: number;
-  totalRecommendations?: number;
-  userRating?: number;
-  userRecommended?: boolean | null;
-}
+const NO_HISTORY: GameHistoryItem[] = [];
 
-interface Props {
-  selectedGameId: number;
-  onClose: () => void;
-}
-
-const GameModal = ({
-  selectedGameId,
-  onClose,
-}: Props) => {
-  const [
-    activeGameId,
-    setActiveGameId,
-  ] = useState(
-    selectedGameId
-  );
-
-  const [rating, setRating] =
-    useState(0);
-
-  const [
-    recommended,
-    setRecommended,
-  ] = useState<
-    boolean | null
-  >(null);
-
-  const [
-    isRatingSubmitting,
-    setIsRatingSubmitting,
-  ] = useState(false);
-
-  const {
-    favorites,
-    toggleFavorite,
-  } = useGameStore();
-
-  const {
-    user,
-    runProtected,
-  } =
-    useProtectedAction();
-
-  /* ---------------------------------- */
-  /* sync selected game                 */
-  /* ---------------------------------- */
-
-  useEffect(() => {
-    setActiveGameId(
-      selectedGameId
-    );
-  }, [
-    selectedGameId,
-  ]);
-
-  /* ---------------------------------- */
-  /* queries                            */
-  /* ---------------------------------- */
-
-  const {
-    data: allGamesData,
-  } = useQuery<GameResponse>({
-    queryKey: [
-      "allGames",
-    ],
-    queryFn:
-      getAllGames,
-  });
-
-  const {
-    data: game,
-    isLoading,
-    error,
-  } =
-    useQuery<GameDetails>({
-      queryKey: [
-        "game",
-        activeGameId,
-      ],
-      queryFn: () =>
-        getGameDetails(
-          activeGameId
-        ),
-      enabled:
-        !!activeGameId,
-    });
-
-  const {
-    data: history = [],
-  } = useQuery<
-    GameHistoryItem[]
-  >({
-    queryKey: [
-      "history",
-      activeGameId,
-    ],
-    queryFn: () =>
-      getGameHistory(
-        activeGameId
-      ),
-    enabled:
-      !!activeGameId,
-  });
-
-  const {
-    data: stats,
-    refetch: refetchRatings,
-  } =
-    useQuery<RatingsData>({
-      queryKey: [
-        "ratings",
-        activeGameId,
-        user?._id
-          ? "auth"
-          : "guest",
-      ],
-      queryFn: () =>
-        getRatings(
-          activeGameId
-        ),
-      enabled:
-        !!activeGameId,
-      staleTime: 0,
-      refetchOnWindowFocus:
-        false,
-    });
-
-  /* ---------------------------------- */
-  /* sync rating state                  */
-  /* ---------------------------------- */
-
-  useEffect(() => {
-  if (!stats) {
-    setRating(0);
-    setRecommended(null);
-    return;
-  }
-
-  setRating(
-    Number(
-      stats.userRating ?? 0
-    )
-  );
-
-  setRecommended(
-    stats.userRecommended ??
-      null
-  );
-}, [stats, activeGameId]);
-
-  /* ---------------------------------- */
-  /* derived values                     */
-  /* ---------------------------------- */
-
-  const isFavorited =
-    favorites.includes(
-      activeGameId
-    );
-
-  const developers =
-    useMemo(() => {
-      if (
-        !game?.developers
-          ?.length
-      ) {
-        return "N/A";
-      }
-
-      return game.developers.join(
-        ", "
-      );
-    }, [game]);
-
-  const publishers =
-    useMemo(() => {
-      if (
-        !game?.publishers
-          ?.length
-      ) {
-        return "N/A";
-      }
-
-      return game.publishers.join(
-        ", "
-      );
-    }, [game]);
-
- const genres = useMemo(() => {
-  if (
-    !game?.genres ||
-    !Array.isArray(
-      game.genres
-    ) ||
-    game.genres.length === 0
-  ) {
-    return "N/A";
-  }
-
-  return game.genres
-    .map((g: any) =>
-      typeof g ===
-      "string"
-        ? g
-        : g?.description ||
-          g?.name ||
-          ""
-    )
-    .filter(Boolean)
-    .join(", ");
-}, [game]);
-
-  const statsData =
-  (stats as any)?.data ||
-  stats ||
-  {};
-
-  /* ---------------------------------- */
-  /* helpers                            */
-  /* ---------------------------------- */
-
-    const isTruncated = (
+const isTruncated = (
   text: string,
   limit: number
+) => text.length > limit;
+
+const truncate = (
+  text: string,
+  max: number
 ) =>
-  !!text &&
-  text.length > limit;
+  text.length > max
+    ? `${text.slice(0, max)}...`
+    : text;
 
-const getTwitchCategory = (
-  gameName: string
-) => {
-  const lower =
-    gameName.toLowerCase();
-
- const specialCases: Record<
+const TWITCH_SPECIAL_CASES: Record<
   string,
   string
 > = {
@@ -284,20 +56,20 @@ const getTwitchCategory = (
     "counter-strike",
 };
 
-  if (specialCases[lower]) {
-    return specialCases[lower];
-  }
+const getTwitchCategory = (
+  gameName: string
+) => {
+  const lower =
+    gameName.toLowerCase();
 
-  return lower
-    .replace(/:/g, "")
-    .replace(/'/g, "")
-    .replace(/\s+/g, "-");
+  return (
+    TWITCH_SPECIAL_CASES[lower] ??
+    lower
+      .replace(/['’™®©]/g, "")
+      .replace(/[^\p{L}\p{N}]+/gu, "-")
+      .replace(/^-|-$/g, "")
+  );
 };
-
-const twitchUrl =
-  game?.name
-    ? `https://www.twitch.tv/directory/category/${getTwitchCategory(game.name)}`
-    : "#";
 
 const handleTooltipMove = (
   e: React.MouseEvent<HTMLElement>
@@ -316,125 +88,188 @@ const handleTooltipMove = (
   );
 };
 
-const truncate = (
-  text: string,
-  max: number
-) =>
-  text.length > max
-    ? `${text.slice(0, max)}...`
-    : text;
+const joinOrNA = (
+  values?: string[]
+) => values?.join(", ") || "N/A";
+
+type Vote = {
+  rating: number;
+  recommended: boolean | null;
+};
+
+interface Props {
+  selectedGameId: number;
+  onClose: () => void;
+}
+
+const GameModal = ({
+  selectedGameId,
+  onClose,
+}: Props) => {
+  const [
+    activeGameId,
+    setActiveGameId,
+  ] = useState(
+    selectedGameId
+  );
+
+  // the vote being saved, shown until the server replies
+  const [
+    pendingVote,
+    setPendingVote,
+  ] = useState<Vote | null>(null);
+
+  const {
+    favorites,
+    toggleFavorite,
+  } = useFavorites();
+
+  const {
+    user,
+    runProtected,
+  } =
+    useProtectedAction();
+
+  useEscape(onClose);
+
+  /* ---------------------------------- */
+  /* queries                            */
+  /* ---------------------------------- */
+
+  const {
+    data: allGamesData,
+  } = useQuery<GameResponse>({
+    queryKey: [
+      "allGames",
+    ],
+    queryFn:
+      getAllGames,
+    ...LIVE_QUERY_OPTIONS,
+  });
+
+  const {
+    data: game,
+    isLoading,
+    error,
+  } =
+    useQuery<GameDetails>({
+      queryKey: [
+        "game",
+        activeGameId,
+      ],
+      queryFn: () =>
+        getGameDetails(
+          activeGameId
+        ),
+    });
+
+  const {
+    data: history = NO_HISTORY,
+  } = useQuery<
+    GameHistoryItem[]
+  >({
+    queryKey: [
+      "history",
+      activeGameId,
+    ],
+    queryFn: () =>
+      getGameHistory(
+        activeGameId
+      ),
+  });
+
+  const {
+    data: stats,
+    refetch: refetchRatings,
+  } =
+    useQuery<RatingsData>({
+      queryKey: [
+        "ratings",
+        activeGameId,
+        user?._id,
+      ],
+      queryFn: () =>
+        getRatings(
+          activeGameId
+        ),
+      staleTime: 0,
+    });
+
+  /* ---------------------------------- */
+  /* derived values                     */
+  /* ---------------------------------- */
+
+  const vote: Vote =
+    pendingVote ?? {
+      rating:
+        stats?.userRating ?? 0,
+      recommended:
+        stats?.userRecommended ??
+        null,
+    };
+
+  const isFavorited =
+    favorites.includes(
+      activeGameId
+    );
+
+  const developers =
+    joinOrNA(game?.developers);
+
+  const publishers =
+    joinOrNA(game?.publishers);
+
+  const genres =
+    joinOrNA(game?.genres);
+
+const twitchUrl =
+  game?.name
+    ? `https://www.twitch.tv/directory/category/${getTwitchCategory(game.name)}`
+    : "#";
+
 
   /* ---------------------------------- */
   /* actions                            */
   /* ---------------------------------- */
 
-  const handleFavorite =
-    async () => {
-      await toggleFavoriteApi(
-        {
-          appId:
-            activeGameId,
-        }
-      );
+  const saveVote = (
+    change: Partial<Vote>
+  ) =>
+    runProtected(async () => {
+      if (pendingVote) {
+        return;
+      }
 
-      toggleFavorite(
-        activeGameId
-      );
-    };
-
-  const handleRating =
-  async (
-    star: number
-  ) => {
-    if (
-      isRatingSubmitting
-    ) {
-      return;
-    }
-
-    try {
-      setIsRatingSubmitting(
-        true
-      );
-
-      const next =
-        rating === star
-          ? 0
-          : star;
-
-      setRating(next);
-
-      await submitRating({
-        appId: activeGameId,
-        rating: next,
-        recommended,
+      setPendingVote({
+        ...vote,
+        ...change,
       });
 
-      await refetchRatings();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setTimeout(
-        () => {
-          setIsRatingSubmitting(
-            false
-          );
-        },
-        250
-      );
-    }
-  };
+      try {
+        await submitRating({
+          appId: activeGameId,
+          ...change,
+        });
 
-  const handleRecommend =
-  async (
-    value: boolean
+        await refetchRatings();
+      } catch (err) {
+        toast.error(
+          getErrorMessage(
+            err,
+            "Failed to save your review"
+          )
+        );
+      } finally {
+        setPendingVote(null);
+      }
+    });
+
+  const selectGame = (
+    appId: number
   ) => {
-    if (
-      isRatingSubmitting
-    ) {
-      return;
-    }
-
-    try {
-      setIsRatingSubmitting(
-        true
-      );
-
-      const next =
-        recommended ===
-        value
-          ? null
-          : value;
-
-      setRecommended(
-        next
-      );
-
-      await submitRating({
-        appId: activeGameId,
-        recommended: next,
-        rating,
-      });
-      
-      refetchRatings();
-
-      await refetchRatings();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setTimeout(
-        () =>
-          setIsRatingSubmitting(
-            false
-          ),
-        400
-      );
-    }
+    setPendingVote(null);
+    setActiveGameId(appId);
   };
-
-  if (!activeGameId) {
-    return null;
-  }
 
   return (
     <GameModalMain
@@ -451,7 +286,7 @@ const truncate = (
         activeGameId
       }
       setActiveGameId={
-        setActiveGameId
+        selectGame
       }
       developers={
         developers
@@ -477,36 +312,40 @@ const truncate = (
       handleTooltipMove={
         handleTooltipMove
       }
-      statsData={
-        statsData
-      }
-      rating={rating}
+      stats={stats}
+      rating={vote.rating}
       recommended={
-        recommended
+        vote.recommended
       }
       isFavorited={
         isFavorited
       }
       handleFavorite={() =>
-        runProtected(
-          handleFavorite
+        toggleFavorite(
+          activeGameId
         )
       }
       
       handleRating={(
         star: number
       ) =>
-        runProtected(() =>
-          handleRating(star)
-        )
+        saveVote({
+          rating:
+            vote.rating === star
+              ? 0
+              : star,
+        })
       }
       
       handleRecommend={(
         value: boolean
       ) =>
-        runProtected(() =>
-          handleRecommend(value)
-        )
+        saveVote({
+          recommended:
+            vote.recommended === value
+              ? null
+              : value,
+        })
       }
     />
   );

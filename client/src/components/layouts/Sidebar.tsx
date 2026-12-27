@@ -17,6 +17,7 @@ import {
 import Avatar from "../../features/auth/Avatar";
 import { useAuth } from "../../features/auth/AuthContext";
 import { useAuthModal } from "../../features/auth/AuthModalContext";
+import { GENRES } from "../../constants/genres";
 
 type Props = {
   selectedGenres: string[];
@@ -25,16 +26,6 @@ type Props = {
   >;
 };
 
-const GENRES = [
-  "Action",
-  "Adventure",
-  "RPG",
-  "Strategy",
-  "Simulation",
-  "Sports",
-  "Indie",
-  "Casual",
-];
 
 const NAV_ITEMS = [
   {
@@ -59,8 +50,8 @@ const Sidebar = ({
   const { user, logout } = useAuth();
 
   const {
-    setOpen,
-    setMode,
+    openLogin,
+    openRegister,
   } = useAuthModal();
 
   const [
@@ -96,15 +87,6 @@ const Sidebar = ({
     ? true
     : isCollapsed;
 
-  const openLogin = () => {
-    setMode("login");
-    setOpen(true);
-  };
-
-  const openRegister = () => {
-    setMode("register");
-    setOpen(true);
-  };
 
   const openSidebar = () =>
     setIsCollapsed(false);
@@ -189,6 +171,8 @@ const Sidebar = ({
           }) => (
             <button
               key={label}
+              aria-label={label}
+              title={label}
               onClick={() =>
                 navigate(path)
               }
@@ -212,12 +196,12 @@ const Sidebar = ({
 
       {/* GENRES */}
       <div className="sidebar-section">
-        <div
-          onClick={() => {
-            if (collapsed)
-              openSidebar();
-          }}
-          className="sidebar-genres-trigger cursor-pointer"
+        <button
+          type="button"
+          aria-label="Genres"
+          title="Genres"
+          onClick={openSidebar}
+          className="sidebar-genres-trigger w-full cursor-pointer"
         >
           <Filter size={16} />
 
@@ -226,7 +210,7 @@ const Sidebar = ({
               GENRES
             </span>
           )}
-        </div>
+        </button>
 
         {!collapsed && (
           <div className="mt-2 space-y-1">
@@ -240,7 +224,7 @@ const Sidebar = ({
                 return (
                   <label
                     key={genre}
-                    className="w-full flex items-center justify-between px-3 py-2 text-sm tracking-wider cursor-pointer hover-retro"
+                    className="w-full flex items-center justify-between relative px-3 py-2 text-sm tracking-wider cursor-pointer hover-retro"
                   >
                     <span>
                       {genre}
@@ -256,7 +240,7 @@ const Sidebar = ({
                           genre
                         )
                       }
-                      className="hidden"
+                      className="sr-only"
                     />
 
                     <div
@@ -283,6 +267,8 @@ const Sidebar = ({
           <div className="sidebar-auth">
             {user ? (
               <button
+                aria-label="Logout"
+              title="Logout"
                 onClick={logout}
                 className="sidebar-nav-btn hover-retro"
               >
@@ -297,6 +283,8 @@ const Sidebar = ({
             ) : (
               <div className="space-y-2">
                 <button
+                  aria-label="Login"
+                title="Login"
                   onClick={
                     openLogin
                   }
@@ -312,6 +300,8 @@ const Sidebar = ({
                 </button>
 
                 <button
+                  aria-label="Register"
+                title="Register"
                   onClick={
                     openRegister
                   }
@@ -331,8 +321,14 @@ const Sidebar = ({
 
         {/* COLLAPSE */}
         {!isMobile && (
-          <div
-            className="sidebar-collapse hover-retro"
+          <button
+            type="button"
+            aria-label={
+              collapsed
+                ? "Expand sidebar"
+                : "Collapse sidebar"
+            }
+            className="sidebar-collapse w-full hover-retro"
             onClick={
               collapsed
                 ? openSidebar
@@ -358,7 +354,7 @@ const Sidebar = ({
                 </div>
               </>
             )}
-          </div>
+          </button>
         )}
       </div>
     </div>

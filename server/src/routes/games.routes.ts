@@ -6,7 +6,11 @@ import {
   getTopGames,
 } from "../controllers/games.controller";
 
+import { requireNumericId } from "../middleware/requireNumericId.middleware";
+
 const router = Router();
+
+router.param("id", requireNumericId);
 
 router.get(
   "/games",

@@ -3,14 +3,15 @@ import api from "./axios";
 import type {
   GameResponse,
   GameDetails,
+  GameHistoryItem,
 } from "../types/api";
 
-export interface GameHistoryItem {
-  date: string;
-  ccu: number;
-  avgPlaytime: number;
-  medianPlaytime: number;
-}
+// Steam recounts players every 5 minutes; polling shows each count within a minute or two
+export const LIVE_QUERY_OPTIONS = {
+  staleTime: 30_000,
+  refetchInterval: 60_000,
+  refetchOnWindowFocus: true,
+};
 
 export const getGames = async (
   page: number,

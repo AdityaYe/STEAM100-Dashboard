@@ -8,21 +8,10 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-type ChartMetricKey =
-  | "ccu"
-  | "avgPlaytime"
-  | "medianPlaytime";
-
-interface ChartRow {
-  date: string;
-  ccu: number;
-  avgPlaytime: number;
-  medianPlaytime: number;
-}
+import type { GameHistoryItem } from "../../types/api";
 
 type Props = {
-  data: ChartRow[];
-  dataKey: ChartMetricKey;
+  data: GameHistoryItem[];
   color: string;
   title: string;
 };
@@ -39,6 +28,10 @@ const axisTick = {
   fontSize: 10,
 };
 
+const compactNumber = new Intl.NumberFormat("en", {
+  notation: "compact",
+});
+
 const tooltipStyle = {
   background: "var(--panel)",
   border: "1px solid var(--border)",
@@ -47,7 +40,6 @@ const tooltipStyle = {
 
 const SingleMetricChart =({
   data,
-  dataKey,
   color,
   title,
 }: Props) => {
@@ -70,9 +62,20 @@ const SingleMetricChart =({
             <YAxis
               stroke="var(--text-secondary)"
               tick={axisTick}
+              tickFormatter={(value: number) =>
+                compactNumber.format(value)
+              }
             />
 
             <Tooltip
+              labelFormatter={(date) =>
+                new Date(
+                  String(date)
+                ).toLocaleDateString()
+              }
+              formatter={(value) =>
+                Number(value).toLocaleString()
+              }
               contentStyle={
                 tooltipStyle
               }
@@ -80,7 +83,8 @@ const SingleMetricChart =({
 
             <Line
               type="monotone"
-              dataKey={dataKey}
+              dataKey="ccu"
+              name="Players"
               stroke={color}
               strokeWidth={2}
               dot={false}

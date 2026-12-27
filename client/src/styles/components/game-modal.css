@@ -296,6 +296,26 @@
   height: 180px;
 }
 
+.live-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 80px;
+  padding: 4px 8px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--text-secondary);
+}
+
+.live-stat strong {
+  font-size: 1.4rem;
+  letter-spacing: 0;
+  color: var(--text-primary);
+}
+
 .description-section {
   flex: 1;
   display: flex;
