@@ -2,10 +2,13 @@ import { Request, Response } from "express";
 
 import {
   fetchGameDetails,
+  fetchGamesByIds,
   fetchSteamGames,
+  NO_FACTS,
 } from "../services/games.service";
 import { GameHistory } from "../models/GameHistory.models";
 import { asyncHandler } from "../utils/asyncHandler";
+import { getCountry } from "../utils/country";
 import { logger } from "../utils/logger";
 
 const PAGE_LIMIT = 10;
@@ -13,7 +16,7 @@ const PAGE_LIMIT = 10;
 const SORT_FIELDS = [
   "ccu",
   "peak",
-  "reviewScore",
+  "rating",
 ];
 
 // repeated query params arrive as arrays; treat those as absent
@@ -45,7 +48,7 @@ export const getTopGames = asyncHandler(
       req.query.order === "asc" ? "asc" : "desc";
 
     const { games, updatedAt } =
-      await fetchSteamGames();
+      await fetchSteamGames(getCountry(req));
 
     let filtered = [...games];
 
@@ -101,12 +104,16 @@ export const getTopGames = asyncHandler(
 export const getGameDetails = asyncHandler(
   async (req: Request, res: Response) => {
     const id = Number(req.params.id);
+    const country = getCountry(req);
 
-    const details = await fetchGameDetails(id).catch(
-      (error: Error) => {
+    const [details, live] = await Promise.all([
+      fetchGameDetails(id, country).catch((error: Error) => {
         logger.error("Steam details error:", error.message);
-      }
-    );
+      }),
+      fetchGamesByIds([id], country).catch((error: Error) => {
+        logger.error("Steam live data error:", error.message);
+      }),
+    ]);
 
     res.json({
       ...(details ?? {
@@ -116,13 +123,10 @@ export const getGameDetails = asyncHandler(
         developers: [],
         publishers: [],
         genres: [],
-        releaseDate: "N/A",
         platforms: { windows: false, mac: false, linux: false },
-        price: "N/A",
-        discount: 0,
-        reviewScore: 0,
-        reviewCount: 0,
+        ...NO_FACTS,
       }),
+      live: live?.games[0] ?? null,
       steamLink: `https://store.steampowered.com/app/${id}`,
     });
   }

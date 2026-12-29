@@ -1,6 +1,7 @@
 import api from "./axios";
 
 import type {
+  GameList,
   GameResponse,
   GameDetails,
   GameHistoryItem,
@@ -70,6 +71,22 @@ export const getGameDetails =
 
     return res.data;
   };
+
+export const getDeals = async (): Promise<GameList> =>
+  (await api.get("/api/deals")).data;
+
+export const getNewReleases = async (): Promise<GameList> =>
+  (await api.get("/api/new")).data;
+
+/** any game on Steam; needs at least 2 letters */
+export const searchGames = async (
+  term: string
+): Promise<GameList> =>
+  (
+    await api.get("/api/search", {
+      params: { q: term },
+    })
+  ).data;
 
 export const getGameHistory =
   async (

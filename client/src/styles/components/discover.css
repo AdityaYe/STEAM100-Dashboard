@@ -1,0 +1,1068 @@
+/* DISCOVER (DEALS & NEW RELEASES) */
+
+.discover-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.discover-panel {
+  width: 100%;
+  overflow: hidden;
+}
+
+.discover-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-lg) 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.discover-header-copy {
+  min-width: 0;
+}
+
+.discover-title {
+  margin: 0;
+  padding-left: var(--space-md);
+  border-left: 4px solid var(--accent);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.discover-subtitle {
+  margin: var(--space-xs) 0 0;
+  padding-left: calc(var(--space-md) + 4px);
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.discover-count-badge {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* CONTROLS */
+
+.discover-controls-wrap {
+  border-bottom: 1px solid var(--border);
+  background: var(--color-surface-muted);
+}
+
+.discover-controls-mobile-bar {
+  display: none;
+}
+
+.discover-controls-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-md) var(--space-lg);
+  padding: var(--space-md) 18px;
+}
+
+.discover-control-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 140px;
+}
+
+.discover-control-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.discover-select {
+  min-height: 38px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text-primary);
+  font-size: var(--font-size-md);
+  transition: border-color var(--transition-fast);
+}
+
+.discover-select:hover {
+  border-color: var(--accent);
+}
+
+.discover-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.discover-control-check-wrap,
+.discover-control-reset-wrap {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+}
+
+.discover-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 38px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.discover-checkbox-label:hover {
+  border-color: var(--accent);
+}
+
+.discover-checkbox-label.is-checked {
+  border-color: var(--accent);
+  background: var(--color-accent-soft);
+}
+
+.discover-checkbox-input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.discover-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.discover-reset-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+  background: var(--hover);
+}
+
+/* LIST HEADER & ROWS */
+
+.discover-table-head {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2.4fr)
+    150px
+    190px
+    170px
+    56px;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.discover-head-fav {
+  text-align: center;
+}
+
+.discover-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.discover-list-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.discover-list-item:last-child {
+  border-bottom: none;
+}
+
+.discover-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 2.4fr)
+    150px
+    190px
+    170px
+    56px;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 76px;
+  padding: var(--space-md) 18px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.discover-row:hover {
+  background: var(--hover);
+}
+
+.discover-row-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.discover-row-thumb {
+  width: 92px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--color-surface-muted);
+  flex-shrink: 0;
+}
+
+.discover-row-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+}
+
+.discover-row-title-btn {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  text-align: left;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.discover-row-title-btn:hover {
+  color: var(--accent);
+}
+
+.discover-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-sm);
+  min-width: 0;
+}
+
+.discover-genre-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.discover-genre-tag {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+
+.discover-ccu {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.discover-cell-label {
+  display: none;
+}
+
+/* REVIEWS */
+
+.discover-row-reviews {
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+}
+
+.discover-review-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.discover-review-count,
+.discover-review-empty {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* VERDICT */
+
+.discover-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.discover-verdict--good {
+  background: var(--color-success-soft);
+  border-color: var(--color-success);
+  color: var(--color-success);
+}
+
+.discover-verdict--wait {
+  background: var(--color-accent-soft);
+  border-color: var(--color-border-strong);
+  color: var(--text-primary);
+}
+
+.discover-verdict--bad {
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.discover-verdict--neutral {
+  background: var(--color-surface-muted);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.discover-verdict--compact {
+  gap: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* PRICING */
+
+.discover-row-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.discover-price-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.discover-price-block--compact .discover-price-group {
+  gap: 6px;
+}
+
+.discover-price-block--compact .discover-discount {
+  padding: 1px 5px;
+  font-size: 11px;
+}
+
+.discover-price-block--compact .discover-old-price {
+  font-size: 11px;
+}
+
+.discover-price-block--compact .discover-current-price {
+  font-size: 0.84rem;
+}
+
+.discover-price-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.discover-discount {
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-success);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.discover-price-values {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.discover-old-price {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.discover-current-price {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.discover-sale-end {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* FAVORITE BUTTON */
+
+.discover-row-fav-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.discover-fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.discover-fav-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.discover-fav-btn.is-favorited {
+  border-color: var(--color-favorite);
+  color: var(--color-favorite);
+}
+
+/* RETRO HOVER CONTRAST FIX (DESKTOP ROWS) */
+
+@media (min-width: 768px) {
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-row-title-btn,
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-review-text,
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-review-count,
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-review-empty,
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-current-price,
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-old-price,
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-sale-end,
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-ccu {
+    color: var(--accent-contrast);
+  }
+
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-genre-tag {
+    background: rgba(0, 26, 18, 0.25);
+    border-color: rgba(0, 26, 18, 0.45);
+    color: var(--accent-contrast);
+  }
+
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-verdict,
+  [data-theme="retro"] .discover-row.hover-retro:hover .discover-discount {
+    background: var(--panel);
+  }
+}
+
+/* FOOTER / PAGINATION */
+
+.discover-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg) 18px;
+  border-top: 1px solid var(--border);
+}
+
+.discover-footer-status {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+}
+
+.discover-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.discover-action-btn:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* EMPTY / ERROR STATES */
+
+.discover-state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-md);
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+}
+
+.discover-state-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.discover-state-copy {
+  max-width: 420px;
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* LOADING SKELETON */
+
+.discover-skeleton {
+  overflow: hidden;
+}
+
+.discover-skeleton-head {
+  padding: var(--space-lg) 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.discover-skeleton-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding: var(--space-md) 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.discover-skeleton-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.discover-skeleton-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 110px 120px 100px;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.discover-skeleton-block {
+  background: var(--border);
+  border-radius: var(--radius-sm);
+  opacity: 0.65;
+}
+
+.discover-skeleton-title {
+  width: 180px;
+  height: 20px;
+  margin-bottom: var(--space-sm);
+}
+
+.discover-skeleton-subtitle {
+  width: 280px;
+  max-width: 100%;
+  height: 12px;
+}
+
+.discover-skeleton-control {
+  width: 140px;
+  height: 36px;
+}
+
+.discover-skeleton-thumb {
+  width: 92px;
+  height: 44px;
+}
+
+.discover-skeleton-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.discover-skeleton-name {
+  width: 65%;
+  height: 14px;
+}
+
+.discover-skeleton-tags {
+  width: 40%;
+  height: 10px;
+}
+
+.discover-skeleton-stat,
+.discover-skeleton-pill,
+.discover-skeleton-price {
+  height: 16px;
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) and (min-width: 768px) {
+  .discover-table-head,
+  .discover-row {
+    grid-template-columns:
+      minmax(0, 2fr)
+      108px
+      140px
+      128px
+      42px;
+    gap: 6px;
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
+  .discover-row-thumb {
+    width: 64px;
+    height: 36px;
+  }
+}
+
+/* MOBILE (PHONES < 768px) */
+
+@media (max-width: 767px) {
+  /* 4-tab mobile navigation bar fitting cleanly at 360px (higher specificity than mobile.css) */
+  nav.mobile-route-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+    width: 100%;
+  }
+
+  nav.mobile-route-tabs .mobile-route-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    min-width: 0;
+    padding: 6px 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--text-primary);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  nav.mobile-route-tabs .mobile-route-tab span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  nav.mobile-route-tabs .mobile-route-tab.active-item {
+    border-left: 1px solid var(--accent);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  [data-theme="light"] nav.mobile-route-tabs .mobile-route-tab.active-item {
+    border-color: var(--color-accent-deep);
+    color: var(--color-accent-deep);
+  }
+
+  /* Discover header */
+  .discover-panel {
+    border-radius: 18px;
+  }
+
+  .discover-header {
+    padding: 14px 12px;
+    gap: var(--space-sm);
+  }
+
+  .discover-title {
+    font-size: 1.1rem;
+    padding-left: 10px;
+  }
+
+  .discover-subtitle {
+    padding-left: 14px;
+    font-size: 12px;
+  }
+
+  .discover-count-badge {
+    display: none;
+  }
+
+  /* Collapsible mobile filters */
+  .discover-controls-mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding: 10px 12px;
+  }
+
+  .discover-controls-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: var(--size-touch);
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .discover-controls-toggle.is-open {
+    border-color: var(--accent);
+  }
+
+  .discover-controls-toggle-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .discover-filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .discover-controls-chevron {
+    transition: transform var(--transition-fast);
+  }
+
+  .discover-controls-chevron.is-rotated {
+    transform: rotate(180deg);
+  }
+
+  .discover-mobile-total {
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .discover-controls-panel {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-md);
+    padding: 0 12px 12px;
+  }
+
+  .discover-controls-panel.is-open {
+    display: flex;
+  }
+
+  .discover-control-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .discover-select,
+  .discover-checkbox-label,
+  .discover-reset-btn {
+    width: 100%;
+    min-height: var(--size-touch);
+  }
+
+  .discover-reset-btn {
+    justify-content: center;
+  }
+
+  /* Card layout */
+  .discover-table-head {
+    display: none;
+  }
+
+  .discover-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px 10px;
+  }
+
+  .discover-list-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--panel);
+  }
+
+  .discover-list-item:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .discover-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "main main"
+      "reviews verdict"
+      "pricing pricing";
+    align-items: center;
+    gap: 5px 8px;
+    padding: 10px 12px;
+    min-height: 0;
+  }
+
+  .discover-row-main {
+    grid-area: main;
+    align-items: center;
+    gap: 8px;
+    padding-right: 48px;
+  }
+
+  .discover-row-thumb {
+    width: 64px;
+    height: 36px;
+  }
+
+  .discover-row-copy {
+    gap: 3px;
+  }
+
+  .discover-row-title-btn {
+    font-size: 0.84rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .discover-row-meta {
+    gap: 4px 6px;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .discover-genre-list {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .discover-genre-tag {
+    padding: 1px 5px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .discover-genre-tag:nth-child(n + 3) {
+    display: none;
+  }
+
+  .discover-ccu {
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .discover-cell-label {
+    display: none;
+  }
+
+  .discover-row-reviews {
+    grid-area: reviews;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: 12px;
+    min-width: 0;
+  }
+
+  .discover-review-text {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .discover-review-count {
+    font-size: 11px;
+  }
+
+  .discover-row-verdict {
+    grid-area: verdict;
+    justify-self: end;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .discover-verdict {
+    gap: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    max-width: 100%;
+  }
+
+  .discover-row-pricing {
+    grid-area: pricing;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    min-width: 0;
+  }
+
+  .discover-row-pricing .discover-price-block {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    width: 100%;
+  }
+
+  .discover-row-pricing .discover-price-group {
+    gap: 6px;
+  }
+
+  .discover-row-pricing .discover-discount {
+    padding: 1px 5px;
+    font-size: 11px;
+  }
+
+  .discover-row-pricing .discover-current-price {
+    font-size: 0.85rem;
+  }
+
+  .discover-row-pricing .discover-old-price,
+  .discover-row-pricing .discover-sale-end {
+    font-size: 11px;
+  }
+
+  .discover-row-fav-cell {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+  }
+
+  .discover-fav-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Footer */
+  .discover-footer {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 14px 12px;
+  }
+
+  .discover-action-btn {
+    min-height: var(--size-touch);
+    width: 100%;
+  }
+
+  /* Skeleton mobile */
+  .discover-skeleton-row {
+    grid-template-columns: 78px minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .discover-skeleton-stat,
+  .discover-skeleton-pill,
+  .discover-skeleton-price {
+    display: none;
+  }
+}

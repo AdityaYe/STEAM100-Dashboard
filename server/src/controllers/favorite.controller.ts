@@ -3,6 +3,7 @@ import { Response } from "express";
 import { Favorite } from "../models/Favorite.models";
 import { fetchGamesByIds } from "../services/games.service";
 import { asyncHandler } from "../utils/asyncHandler";
+import { getCountry } from "../utils/country";
 
 
 export const toggleFavorite = asyncHandler(
@@ -52,7 +53,8 @@ export const getFavorites = asyncHandler(
 export const getFavoriteGames = asyncHandler(
   async (req: any, res: Response) => {
     const { games, updatedAt } = await fetchGamesByIds(
-      await findFavoriteIds(req.user._id)
+      await findFavoriteIds(req.user._id),
+      getCountry(req)
     );
 
     res.json({

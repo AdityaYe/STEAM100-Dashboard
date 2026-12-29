@@ -54,60 +54,6 @@ DESKTOP
   height:88vh;
 }
 
-.ratings-inline{
-  display:grid !important;
-  grid-template-columns:1fr;
-  grid-template-areas:
-    "score"
-    "meta";
-  justify-items:center;
-  row-gap:10px;
-  margin-top: 6px;
-}
-
-.rating-number-inline{
-  order:1;
-  line-height:1;
-  margin:0;
-}
-
-.stars-inline,
-.rating-count-inline{
-  order:2;
-}
-
-.stars-inline{
-  grid-area:meta !important;
-  display:inline-flex;
-  align-items:center;
-  white-space:nowrap;
-  gap:2px;
-  margin:0;
-}
-
-.rating-count-inline{
-  grid-area:meta !important;
-  display:inline-flex;
-  align-items:center;
-  white-space:nowrap;
-  margin-left:8px;
-}
-
-.stars-inline + .rating-count-inline{
-  margin-left:0;
-}
-
-.rating-number-inline{
-  grid-area:score !important;
-  margin:0;
-}
-
-.ratings-inline > .stars-inline,
-.ratings-inline > .rating-count-inline{
-  display:inline-flex;
-}
-
-
 .chart-label{
 right: 0px;
 bottom: -15px
@@ -143,73 +89,10 @@ bottom: -15px
     overflow:visible !important;
   }
 
-  .game-body{
-    min-height:auto !important;
-    overflow:visible !important;
-  }
-
-  .description-content{
-    max-height:none !important;
-  }
-
-  .chart-panel,
   .stats-grid > .section{
     min-height:auto;
     max-height:none;
   }
-
-  .ratings-inline{
-  display:grid !important;
-  grid-template-columns:1fr;
-  grid-template-areas:
-    "score"
-    "meta";
-  justify-items:center;
-  row-gap:10px;
-  margin-top: 6px;
-}
-
-.rating-number-inline{
-  order:1;
-  line-height:1;
-  margin:0;
-}
-
-.stars-inline,
-.rating-count-inline{
-  order:2;
-}
-
-.stars-inline{
-  grid-area:meta !important;
-  display:inline-flex;
-  align-items:center;
-  white-space:nowrap;
-  gap:2px;
-  margin:0;
-}
-
-.rating-count-inline{
-  grid-area:meta !important;
-  display:inline-flex;
-  align-items:center;
-  white-space:nowrap;
-  margin-left:8px;
-}
-
-.stars-inline + .rating-count-inline{
-  margin-left:0;
-}
-
-.rating-number-inline{
-  grid-area:score !important;
-  margin:0;
-}
-
-.ratings-inline > .stars-inline,
-.ratings-inline > .rating-count-inline{
-  display:inline-flex;
-}
 
 .chart-label{
 right: 0px;
@@ -246,71 +129,6 @@ bottom: -15px
     flex:1 1 auto;
   }
 
-  .table-grid,
-  .table-header-row,
-  .game-row{
-    grid-template-columns:
-      52px
-      38px
-      minmax(0, 2.25fr)
-      100px
-      1fr
-      1fr
-      80px
-      !important;
-
-    column-gap:14px !important;
-    align-items:center;
-  }
-
-  .table-header-row,
-  .game-row{
-    padding:10px 12px !important;
-  }
-
-  .game-trend{
-    width:100px !important;
-    min-width:100px !important;
-  }
-
-  .game-name{
-    font-size:.78rem !important;
-  }
-
-  .game-publisher{
-    font-size:.64rem !important;
-  }
-
-  .game-ccu,
-  .game-eng{
-    font-size:.78rem !important;
-  }
-  .review-section-body{
-    display:grid !important;
-
-    grid-template-columns:auto 1fr;
-    grid-template-areas:
-      "rate stars"
-      "recommend recommend";
-
-    align-items:center;
-    column-gap:10px;
-    row-gap:14px;
-  }
-
-  .review-section-body{
-    font-size:0;
-  }
-
-  .review-section-body::before{
-    content:"Rate:";
-    grid-area:rate;
-
-    font-size:14px;
-    color:var(--text-primary);
-    white-space:nowrap;
-  }
-
   .review-stars{
     grid-area:stars;
 
@@ -325,18 +143,6 @@ bottom: -15px
     flex:0 0 auto;
     font-size:20px;
     line-height:1;
-  }
-
-  .review-thumbs{
-    grid-area:recommend;
-
-    display:flex !important;
-    align-items:center;
-    justify-content:flex-start;
-    gap:10px;
-
-    font-size:14px;
-    padding-left:0 !important;
   }
 
   .thumb-btn{

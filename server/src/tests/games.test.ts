@@ -26,7 +26,12 @@ const item = (
   },
   release: { steam_release_date: 1373389200 },
   platforms: { windows: true, steamos_linux: true },
-  best_purchase_option: { formatted_final_price: "$1.99", discount_pct: 50 },
+  best_purchase_option: {
+    discount_pct: 50,
+    final_price_in_cents: "199",
+    original_price_in_cents: "398",
+    active_discounts: [{ discount_end_date: 1799085600 }],
+  },
   reviews: { summary_filtered: { percent_positive, review_count: 1000 } },
   assets: {
     asset_url_format: `steam/apps/${appid}/\${FILENAME}?t=1`,
@@ -104,8 +109,15 @@ describe("Games Routes", () => {
       genres: ["RPG"],
       ccu: 50,
       peak: 60,
+      isFree: false,
+      price: 199,
+      originalPrice: 398,
+      discount: 50,
+      saleEnds: "2027-01-04T18:00:00.000Z",
+      releasedAt: "2013-07-09T17:00:00.000Z",
       reviewScore: 80,
       reviewCount: 1000,
+      rating: 76,
       weekly: { rank: 2, lastRank: 5 },
     });
     expect(res.body.data[1].weekly).toEqual({ rank: 1, lastRank: null });
@@ -115,7 +127,7 @@ describe("Games Routes", () => {
   it("filters, sorts and survives odd query params", async () => {
     expect(await names("")).toEqual(["Beta", "Alpha", "App 30"]);
     expect(await names("sortBy=peak")).toEqual(["Alpha", "Beta", "App 30"]);
-    expect(await names("sortBy=reviewScore")).toEqual([
+    expect(await names("sortBy=rating")).toEqual([
       "Alpha",
       "Beta",
       "App 30",
@@ -145,11 +157,35 @@ describe("Games Routes", () => {
       developers: ["Dev"],
       publishers: ["Pub"],
       genres: ["Action"],
-      releaseDate: "Jul 9, 2013",
+      releasedAt: "2013-07-09T17:00:00.000Z",
       platforms: { windows: true, mac: false, linux: true },
-      price: "$1.99",
+      price: 199,
       discount: 50,
     });
+  });
+
+  it("sends live players for a game outside the chart", async () => {
+    const res = await request(app).get("/api/game/40");
+
+    expect(res.body.live).toMatchObject({ name: "Dropped", ccu: 7 });
+  });
+
+  it("asks Steam for the visitor's country, but only for known ones", async () => {
+    const countries = () =>
+      get.mock.calls
+        .filter(([url]) => url.includes("GetItems"))
+        .map(
+          ([, options]) =>
+            JSON.parse(options!.params.input_json).context.country_code
+        );
+
+    await request(app).get("/api/games?cc=IN");
+    expect(countries()).toContain("IN");
+
+    const calls = countries().length;
+    await request(app).get("/api/games?cc=IN");
+    await request(app).get("/api/games?cc=XX");
+    expect(countries()).toHaveLength(calls);
   });
 
   it("falls back when Steam has no details", async () => {

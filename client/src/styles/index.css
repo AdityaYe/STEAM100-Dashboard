@@ -9,6 +9,9 @@
 @import "./components/game-table.css";
 @import "./components/sparkline.css";
 @import "./components/game-modal.css";
+@import "./components/game-verdict.css";
+@import "./components/discover.css";
+@import "./components/search-combobox.css";
 @import "./components/favorites.css";
 @import "./components/tooltip.css";
 @import "./components/pagination.css";

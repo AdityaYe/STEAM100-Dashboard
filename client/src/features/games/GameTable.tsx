@@ -5,40 +5,28 @@ import GameRow from "./GameRow";
 import { GENRES } from "../../constants/genres";
 import type { Game } from "../../types/api";
 
-export type SortKey =
-  | "ccu"
-  | "peak"
-  | "reviewScore";
+export type SortKey = "ccu" | "rating";
 
-type SortOrder =
-  | "asc"
-  | "desc";
+type SortOrder = "asc" | "desc";
 
 interface Props {
   title: string;
+  subtitle?: string;
   games: Game[];
-  onSelect: (
-    appId: number
-  ) => void;
+  onSelect: (appId: number) => void;
   favorites: number[];
-  onToggleFavorite: (
-    appId: number
-  ) => void;
+  onToggleFavorite: (appId: number) => void;
   page: number;
-  handleSort: (
-    key: SortKey
-  ) => void;
-  sortBy: SortKey;
+  handleSort: (key: SortKey) => void;
+  sortBy: SortKey | null;
   order: SortOrder;
   selectedGenres: string[];
-  setSelectedGenres: React.Dispatch<
-    React.SetStateAction<string[]>
-  >;
+  setSelectedGenres: React.Dispatch<React.SetStateAction<string[]>>;
 }
-
 
 const GameTable = ({
   title,
+  subtitle,
   games,
   onSelect,
   favorites,
@@ -50,39 +38,28 @@ const GameTable = ({
   selectedGenres,
   setSelectedGenres,
 }: Props) => {
-  const [
-    genreOpen,
-    setGenreOpen,
-  ] = useState(false);
+  const [genreOpen, setGenreOpen] = useState(false);
 
-  const getArrow = (
-    key: SortKey
-  ) => {
+  const getArrow = (key: SortKey) => {
     if (sortBy !== key) {
       return "";
     }
 
-    return order === "desc"
-      ? "▼"
-      : "▲";
+    return order === "desc" ? "▼" : "▲";
   };
 
-  const toggleGenre = (
-    genre: string
-  ) => {
-    setSelectedGenres(
-      (current) =>
-        current.includes(
-          genre
-        )
-          ? current.filter(
-              (item) =>
-                item !== genre
-            )
-          : [
-              ...current,
-              genre,
-            ]
+  const getAriaSort = (
+    key: SortKey
+  ): "ascending" | "descending" | "none" => {
+    if (sortBy !== key) return "none";
+    return order === "desc" ? "descending" : "ascending";
+  };
+
+  const toggleGenre = (genre: string) => {
+    setSelectedGenres((current) =>
+      current.includes(genre)
+        ? current.filter((item) => item !== genre)
+        : [...current, genre]
     );
   };
 
@@ -91,151 +68,107 @@ const GameTable = ({
       <div className="game-table-inner">
         <div className="table-head">
           <div className="table-head-copy">
-            <h2 className="table-title">
-              {title}
-            </h2>
+            <h2 className="table-title">{title}</h2>
+            {subtitle && (
+              <p className="table-subtitle">{subtitle}</p>
+            )}
           </div>
 
           <div className="mobile-table-tools">
             <button
               type="button"
               className="mobile-genre-trigger"
-              onClick={() =>
-                setGenreOpen(
-                  (open) => !open
-                )
-              }
-              aria-expanded={
-                genreOpen
-              }
+              onClick={() => setGenreOpen((open) => !open)}
+              aria-expanded={genreOpen}
             >
-              <Filter size={16} />
+              <Filter size={16} aria-hidden="true" />
               Genre
             </button>
 
             {genreOpen && (
               <div className="mobile-genre-menu">
-                {GENRES.map(
-                  (genre) => {
-                    const checked =
-                      selectedGenres.includes(
-                        genre
-                      );
+                {GENRES.map((genre) => {
+                  const checked = selectedGenres.includes(genre);
 
-                    return (
-                      <label
-                        key={genre}
-                        className="mobile-genre-option"
+                  return (
+                    <label
+                      key={genre}
+                      className="mobile-genre-option"
+                    >
+                      <span>{genre}</span>
+
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleGenre(genre)}
+                      />
+
+                      <span
+                        className={`switch ${
+                          checked ? "switch-on" : ""
+                        }`}
                       >
-                        <span>
-                          {genre}
-                        </span>
-
-                        <input
-                          type="checkbox"
-                          checked={
-                            checked
-                          }
-                          onChange={() =>
-                            toggleGenre(
-                              genre
-                            )
-                          }
-                        />
-
-                        <span
-                          className={`switch ${
-                            checked
-                              ? "switch-on"
-                              : ""
-                          }`}
-                        >
-                          <span className="switch-thumb" />
-                        </span>
-                      </label>
-                    );
-                  }
-                )}
+                        <span className="switch-thumb" />
+                      </span>
+                    </label>
+                  );
+                })}
               </div>
             )}
           </div>
         </div>
 
         <div className="table-grid table-header-row">
-          <div>ADD</div>
+          <div className="col-save">SAVE</div>
 
-          <div>#</div>
+          <div className="col-rank">#</div>
 
-          <div>NAME</div>
+          <div className="col-game">GAME</div>
 
-          <div>TREND</div>
+          <div className="col-trend">TREND</div>
 
-          <div>
+          <div
+            className="col-ccu"
+            aria-sort={getAriaSort("ccu")}
+          >
             <button
               type="button"
               className="sortable"
-              onClick={() =>
-                handleSort("ccu")
-              }
+              onClick={() => handleSort("ccu")}
             >
-              PLAYERS NOW{" "}
-              {getArrow("ccu")}
+              PLAYERS NOW {getArrow("ccu")}
             </button>
           </div>
 
-          <div>
+          <div
+            className="col-reviews"
+            aria-sort={getAriaSort("rating")}
+          >
             <button
               type="button"
               className="sortable"
-              onClick={() =>
-                handleSort("peak")
-              }
+              onClick={() => handleSort("rating")}
             >
-              PEAK TODAY{" "}
-              {getArrow("peak")}
+              REVIEWS {getArrow("rating")}
             </button>
           </div>
 
-          <div>
-            <button
-              type="button"
-              className="sortable"
-              onClick={() =>
-                handleSort("reviewScore")
-              }
-            >
-              REVIEWS{" "}
-              {getArrow("reviewScore")}
-            </button>
-          </div>
+          <div className="col-verdict">VERDICT</div>
+
+          <div className="col-price">PRICE</div>
         </div>
 
-        {games.map(
-          (
-            game,
-            index
-          ) => (
-            <GameRow
-              key={
-                game.appId
-              }
-              game={game}
-              index={index}
-              page={page}
-              isFavorite={
-                favorites.includes(
-                  game.appId
-                )
-              }
-              onToggleFavorite={
-                onToggleFavorite
-              }
-              onSelect={
-                onSelect
-              }
-            />
-          )
-        )}
+        {games.map((game, index) => (
+          <GameRow
+            key={game.appId}
+            game={game}
+            index={index}
+            page={page}
+            isFavorite={favorites.includes(game.appId)}
+            onToggleFavorite={onToggleFavorite}
+            onSelect={onSelect}
+          />
+        ))}
       </div>
     </div>
   );

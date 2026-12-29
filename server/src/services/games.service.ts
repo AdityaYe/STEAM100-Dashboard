@@ -1,26 +1,39 @@
 import axios from "axios";
 import { cache as detailsCache } from "../utils/cache";
+import { DEFAULT_COUNTRY } from "../utils/country";
 import { logger } from "../utils/logger";
 
-interface GameDetails {
+/** store facts the client needs to judge a purchase */
+interface StoreFacts {
+  isFree: boolean;
+  /** hundredths of the country's currency; null when not for sale there */
+  price: number | null;
+  originalPrice: number | null;
+  /** percent off right now, 0 when not on sale */
+  discount: number;
+  /** ISO date, null when not on sale or Steam gives no end */
+  saleEnds: string | null;
+  /** ISO date, null when unknown */
+  releasedAt: string | null;
+  /** percent of Steam reviews that are positive, 0 without reviews */
+  reviewScore: number;
+  reviewCount: number;
+  /** review score pulled towards 50 when there are few reviews */
+  rating: number;
+}
+
+interface GameDetails extends StoreFacts {
   name: string;
   image: string;
   description: string;
   developers: string[];
   publishers: string[];
   genres: string[];
-  releaseDate: string;
   platforms: {
     windows: boolean;
     mac: boolean;
     linux: boolean;
   };
-  price: string;
-  /** percent off right now, 0 when not on sale */
-  discount: number;
-  /** percent of Steam reviews that are positive, 0 without reviews */
-  reviewScore: number;
-  reviewCount: number;
 }
 
 interface WeeklyRank {
@@ -28,18 +41,16 @@ interface WeeklyRank {
   lastRank: number | null;
 }
 
-export interface Game {
+export interface Game extends StoreFacts {
   appId: number;
   name: string;
   publisher: string;
   image: string;
   genres: string[];
-  /** players in game right now */
+  /** players in game right now, 0 when not looked up */
   ccu: number;
   /** highest concurrent player count today */
   peak: number;
-  reviewScore: number;
-  reviewCount: number;
   /** place in Steam's most played chart; null when not in its top 100 */
   weekly: WeeklyRank | null;
 }
@@ -50,13 +61,14 @@ interface Snapshot {
   updatedAt: string;
 }
 
-const STEAM_API = "https://api.steampowered.com";
+export const STEAM_API = "https://api.steampowered.com";
 const IMAGE_CDN =
   "https://shared.akamai.steamstatic.com/store_item_assets/";
 
 // Steam recounts every 5 minutes; checking each minute picks that up quickly
 const CACHE_TIME = 60 * 1000;
-const DETAILS_CACHE_SECONDS = 6 * 60 * 60;
+// prices and sales change, so not longer than an hour
+const DETAILS_CACHE_SECONDS = 60 * 60;
 const WEEKLY_CACHE_SECONDS = 60 * 60;
 const PLAYERS_CACHE_SECONDS = 5 * 60;
 const LOOKUP_BATCH = 20;
@@ -76,25 +88,68 @@ const GENRE_TAGS: Record<number, string> = {
   701: "Sports",
 };
 
-const STEAM_TIMEOUT = 10_000;
+export const STEAM_TIMEOUT = 10_000;
 
-let cache: Snapshot | null = null;
-let lastFetch = 0;
-let pending: Promise<Snapshot> | null = null;
+interface Refresh {
+  snapshot?: Snapshot;
+  loadedAt: number;
+  pending?: Promise<Snapshot> | undefined;
+}
+
+// prices differ per country, so each has its own list
+const refreshes = new Map<string, Refresh>();
+
+const detailsKey = (appId: number, country: string) =>
+  `${country}:${appId}`;
 
 // concurrent callers share one refresh instead of each hitting Steam
-export const fetchSteamGames = (): Promise<Snapshot> =>
-  (pending ??= loadGames().finally(() => {
-    pending = null;
-  }));
+export const fetchSteamGames = (
+  country = DEFAULT_COUNTRY
+): Promise<Snapshot> => {
+  const refresh = refreshes.get(country) ?? { loadedAt: 0 };
+  refreshes.set(country, refresh);
+
+  return (refresh.pending ??= loadGames(refresh, country).finally(
+    () => {
+      refresh.pending = undefined;
+    }
+  ));
+};
+
+export const NO_FACTS: StoreFacts = {
+  isFree: false,
+  price: null,
+  originalPrice: null,
+  discount: 0,
+  saleEnds: null,
+  releasedAt: null,
+  reviewScore: 0,
+  reviewCount: 0,
+  rating: 0,
+};
+
+const pickFacts = (details: StoreFacts): StoreFacts => ({
+  isFree: details.isFree,
+  price: details.price,
+  originalPrice: details.originalPrice,
+  discount: details.discount,
+  saleEnds: details.saleEnds,
+  releasedAt: details.releasedAt,
+  reviewScore: details.reviewScore,
+  reviewCount: details.reviewCount,
+  rating: details.rating,
+});
 
 const toGame = (
   appId: number,
   ccu: number,
   peak: number,
-  weekly: Record<number, WeeklyRank>
+  weekly: Record<number, WeeklyRank>,
+  country: string
 ): Game => {
-  const details = detailsCache.get<GameDetails>(appId);
+  const details = detailsCache.get<GameDetails>(
+    detailsKey(appId, country)
+  );
 
   return {
     appId,
@@ -104,8 +159,7 @@ const toGame = (
     genres: details?.genres ?? [],
     ccu,
     peak,
-    reviewScore: details?.reviewScore ?? 0,
-    reviewCount: details?.reviewCount ?? 0,
+    ...(details ? pickFacts(details) : NO_FACTS),
     weekly: weekly[appId] ?? null,
   };
 };
@@ -142,9 +196,11 @@ const fetchPlayerCount = async (appId: number): Promise<number> => {
 // Any games by id. Those outside the top 100 have no peak: Steam only
 // publishes it for the chart.
 export const fetchGamesByIds = async (
-  appIds: number[]
+  appIds: number[],
+  country = DEFAULT_COUNTRY
 ): Promise<Snapshot> => {
-  const { games: top, updatedAt } = await fetchSteamGames();
+  const { games: top, updatedAt } =
+    await fetchSteamGames(country);
   const games = top.filter((game) => appIds.includes(game.appId));
   const others = appIds.filter(
     (appId) => !games.some((game) => game.appId === appId)
@@ -158,12 +214,12 @@ export const fetchGamesByIds = async (
 
       const [players] = await Promise.all([
         Promise.all(batch.map(fetchPlayerCount)),
-        loadMissingDetails(batch),
+        loadMissingDetails(batch, country),
       ]);
 
       games.push(
         ...batch.map((appId, index) =>
-          toGame(appId, players[index] ?? 0, 0, weekly)
+          toGame(appId, players[index] ?? 0, 0, weekly, country)
         )
       );
     }
@@ -172,11 +228,39 @@ export const fetchGamesByIds = async (
   return { games, updatedAt };
 };
 
-const loadGames = async (): Promise<Snapshot> => {
+// Games Steam already described in a store reply. Player counts are only
+// known for the top 100; asking for each game would be a call apiece.
+export const toListedGames = async (
+  storeItems: any[],
+  country: string
+): Promise<Game[]> => {
+  storeItems.forEach((item) => cacheDetails(item, country));
+
+  const [{ games: top }, weekly] = await Promise.all([
+    fetchSteamGames(country),
+    fetchWeeklyRanks(),
+  ]);
+
+  return storeItems
+    .filter((item) => detailsCache.has(detailsKey(item.appid, country)))
+    .map(
+      (item) =>
+        top.find((game) => game.appId === item.appid) ??
+        toGame(item.appid, 0, 0, weekly, country)
+    );
+};
+
+const loadGames = async (
+  refresh: Refresh,
+  country: string
+): Promise<Snapshot> => {
   const now = Date.now();
 
-  if (cache && now - lastFetch < CACHE_TIME) {
-    return cache;
+  if (
+    refresh.snapshot &&
+    now - refresh.loadedAt < CACHE_TIME
+  ) {
+    return refresh.snapshot;
   }
 
   try {
@@ -193,10 +277,13 @@ const loadGames = async (): Promise<Snapshot> => {
 
     const [weekly] = await Promise.all([
       fetchWeeklyRanks(),
-      loadMissingDetails(ranks.map((rank) => rank.appid)),
+      loadMissingDetails(
+        ranks.map((rank) => rank.appid),
+        country
+      ),
     ]);
 
-    cache = {
+    refresh.snapshot = {
       updatedAt: new Date(
         data.response.last_update * 1000
       ).toISOString(),
@@ -205,21 +292,22 @@ const loadGames = async (): Promise<Snapshot> => {
           rank.appid,
           rank.concurrent_in_game,
           rank.peak_in_game,
-          weekly
+          weekly,
+          country
         )
       ),
     };
-    lastFetch = now;
+    refresh.loadedAt = now;
 
-    return cache;
+    return refresh.snapshot;
   } catch (error) {
     logger.error(
       "Steam charts error:",
       (error as Error).message
     );
 
-    if (cache) {
-      return cache;
+    if (refresh.snapshot) {
+      return refresh.snapshot;
     }
 
     throw new Error("Failed to fetch Steam games");
@@ -283,18 +371,48 @@ const toNames = (creators: { name: string }[] = []) =>
   creators.map((creator) => creator.name);
 
 export const fetchGameDetails = async (
-  appId: number
+  appId: number,
+  country = DEFAULT_COUNTRY
 ): Promise<GameDetails | undefined> => {
-  await loadMissingDetails([appId]);
+  await loadMissingDetails([appId], country);
 
-  return detailsCache.get<GameDetails>(appId);
+  return detailsCache.get<GameDetails>(
+    detailsKey(appId, country)
+  );
 };
 
-// Store info rarely changes, so only games missing from the cache
-// are looked up, all in one request.
-const loadMissingDetails = async (appIds: number[]) => {
+// Same idea as SteamDB's rating: 95% of 20 reviews says less than 90% of
+// 20,000, so few reviews pull the score towards 50.
+export const toRating = (score: number, count: number) =>
+  count
+    ? Math.round(
+        score - (score - 50) * 2 ** -Math.log10(count + 1)
+      )
+    : 0;
+
+// what Steam has to include in a reply for cacheDetails to work
+export const STORE_DATA_REQUEST = {
+  include_basic_info: true,
+  include_assets: true,
+  include_release: true,
+  include_platforms: true,
+  include_reviews: true,
+  include_tag_count: TAGS_PER_GAME,
+};
+
+export const storeContext = (country: string) => ({
+  language: "english",
+  country_code: country,
+});
+
+// Only games missing from the cache are looked up,
+// all in one request.
+const loadMissingDetails = async (
+  appIds: number[],
+  country: string
+) => {
   const missing = appIds.filter(
-    (appId) => !detailsCache.has(appId)
+    (appId) => !detailsCache.has(detailsKey(appId, country))
   );
 
   if (!missing.length) {
@@ -308,57 +426,66 @@ const loadMissingDetails = async (appIds: number[]) => {
       params: {
         input_json: JSON.stringify({
           ids: missing.map((appid) => ({ appid })),
-          context: { language: "english", country_code: "US" },
-          data_request: {
-            include_basic_info: true,
-            include_assets: true,
-            include_release: true,
-            include_platforms: true,
-            include_reviews: true,
-            include_tag_count: TAGS_PER_GAME,
-          },
+          context: storeContext(country),
+          data_request: STORE_DATA_REQUEST,
         }),
       },
     }
   );
 
-  for (const item of data?.response?.store_items ?? []) {
-    if (!item.name) continue;
+  (data?.response?.store_items ?? []).forEach((item: any) =>
+    cacheDetails(item, country)
+  );
+};
 
-    const { asset_url_format: path, header } = item.assets ?? {};
-    const info = item.basic_info ?? {};
-    const released = item.release?.steam_release_date;
-    const reviews = item.reviews?.summary_filtered;
+const toIso = (seconds?: number) =>
+  seconds ? new Date(seconds * 1000).toISOString() : null;
 
-    const details: GameDetails = {
-      name: item.name,
-      image:
-        path && header
-          ? IMAGE_CDN + path.replace("${FILENAME}", header)
-          : "",
-      description: info.short_description ?? "",
-      developers: toNames(info.developers),
-      publishers: toNames(info.publishers),
-      genres: getGenres(item.tagids ?? []),
-      releaseDate: released
-        ? new Date(released * 1000).toLocaleDateString("en-US", {
-            dateStyle: "medium",
-            timeZone: "UTC",
-          })
-        : "N/A",
-      platforms: {
-        windows: !!item.platforms?.windows,
-        mac: !!item.platforms?.mac,
-        linux: !!item.platforms?.steamos_linux,
-      },
-      price: item.is_free
-        ? "Free"
-        : item.best_purchase_option?.formatted_final_price ?? "N/A",
-      discount: item.best_purchase_option?.discount_pct ?? 0,
-      reviewScore: reviews?.percent_positive ?? 0,
-      reviewCount: reviews?.review_count ?? 0,
-    };
+const cacheDetails = (item: any, country: string) => {
+  // Steam sends no name for delisted games
+  if (!item.name) return;
 
-    detailsCache.set(item.appid, details, DETAILS_CACHE_SECONDS);
-  }
+  const { asset_url_format: path, header } = item.assets ?? {};
+  const info = item.basic_info ?? {};
+  const reviews = item.reviews?.summary_filtered;
+  const offer = item.best_purchase_option;
+  const price = offer ? Number(offer.final_price_in_cents) : null;
+  const reviewScore = reviews?.percent_positive ?? 0;
+  const reviewCount = reviews?.review_count ?? 0;
+
+  const details: GameDetails = {
+    name: item.name,
+    image:
+      path && header
+        ? IMAGE_CDN + path.replace("${FILENAME}", header)
+        : "",
+    description: info.short_description ?? "",
+    developers: toNames(info.developers),
+    publishers: toNames(info.publishers),
+    genres: getGenres(item.tagids ?? []),
+    platforms: {
+      windows: !!item.platforms?.windows,
+      mac: !!item.platforms?.mac,
+      linux: !!item.platforms?.steamos_linux,
+    },
+    isFree: !!item.is_free,
+    price: item.is_free ? 0 : price,
+    originalPrice: offer?.original_price_in_cents
+      ? Number(offer.original_price_in_cents)
+      : price,
+    discount: offer?.discount_pct ?? 0,
+    saleEnds: toIso(
+      offer?.active_discounts?.[0]?.discount_end_date
+    ),
+    releasedAt: toIso(item.release?.steam_release_date),
+    reviewScore,
+    reviewCount,
+    rating: toRating(reviewScore, reviewCount),
+  };
+
+  detailsCache.set(
+    detailsKey(item.appid, country),
+    details,
+    DETAILS_CACHE_SECONDS
+  );
 };

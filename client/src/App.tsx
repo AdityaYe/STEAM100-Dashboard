@@ -1,5 +1,6 @@
 import { Navigate, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import Discover from "./pages/Discover";
 import MainLayout from "./components/layouts/MainLayout";
 import { useEffect, useLayoutEffect, useState } from "react";
 
@@ -130,13 +131,14 @@ function App() {
     <>
     <div id="cursor-dot" className="arrow"></div>
     
-    {renderThemeSwitcher("desktop")}
-    
     <Routes>
       <Route
         path="/"
         element={
           <MainLayout
+            desktopThemeSwitcher={
+              renderThemeSwitcher("desktop")
+            }
             mobileThemeSwitcher={
               renderThemeSwitcher("mobile")
             }
@@ -144,6 +146,8 @@ function App() {
         }
       >
       <Route index element={<Dashboard />}/>
+      <Route path="deals" element={<Discover mode="deals" />}/>
+      <Route path="new" element={<Discover mode="new" />}/>
       <Route path="favorites" element={<Dashboard />}/>
           <Route path="*" element={<Navigate to="/" replace />}/>
       </Route>

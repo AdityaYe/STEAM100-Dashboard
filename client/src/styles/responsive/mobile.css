@@ -99,9 +99,14 @@
     font-size:9px;
     line-height:1.15;
     letter-spacing:.12em;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+  }
+
+  [data-theme="light"] .topbar-subtitle,
+  [data-theme="dark"] .topbar-subtitle{
+    margin-top:2px;
+    font-size:12px;
+    letter-spacing:0;
+    white-space:normal;
   }
 
   .topbar-actions{
@@ -373,226 +378,6 @@
     pointer-events:none;
   }
 
-  .table-header-row{
-    display:none;
-  }
-
-  .game-row{
-    position:relative;
-    display:grid !important;
-    grid-template-columns:minmax(0, 1fr) !important;
-    grid-template-areas:
-      "title"
-      "stats";
-    gap:14px;
-    min-height:226px;
-    margin:10px 10px 0;
-    padding:14px !important;
-    border:1px solid var(--border);
-    border-radius:0;
-    background:var(--panel);
-    overflow:hidden;
-  }
-
-  .game-row > *:not(.game-fav){
-    width:100%;
-    max-width:100%;
-    justify-self:stretch !important;
-    box-sizing:border-box;
-  }
-
-  .game-row:hover{
-    background:color-mix(in srgb, var(--accent) 6%, var(--panel));
-  }
-
-  .game-row:hover .game-mobile-title,
-  .game-row:hover .game-ccu,
-  .game-row:hover .game-eng,
-  .game-row:hover .game-fav{
-    background:color-mix(in srgb, var(--accent) 6%, var(--panel));
-  }
-
-  [data-theme="retro"] .game-row.hover-retro:hover .game-mobile-title,
-  [data-theme="retro"] .game-row.hover-retro:hover .game-ccu,
-  [data-theme="retro"] .game-row.hover-retro:hover .game-eng,
-  [data-theme="retro"] .game-row.hover-retro:hover .game-fav{
-    background:linear-gradient(
-      to bottom,
-      var(--accent),
-      var(--accent-alt)
-    );
-    color:var(--accent-contrast);
-  }
-
-  .game-rank{
-    display:inline-flex;
-    align-items:center;
-    min-width:34px;
-    margin-right:10px;
-    font-size:13px;
-    color:var(--accent);
-  }
-
-  .game-mobile-title{
-    position:relative;
-    grid-area:title;
-    display:flex;
-    align-items:center;
-    min-width:0;
-    min-height:82px;
-    padding:12px 64px 12px 14px;
-    border:1px solid var(--border);
-    border-radius:0;
-    background:var(--panel);
-    width:100%;
-  }
-
-  .game-mobile-stats{
-    grid-area:stats;
-    display:grid;
-    grid-template-columns:repeat(3, minmax(0, 1fr));
-    gap:10px;
-    width:100%;
-    min-width:0;
-  }
-
-  .game-info{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    min-width:0;
-    flex:1;
-    padding-right:0;
-  }
-
-  .game-info::before{
-    content:"";
-    display:none;
-  }
-
-  .game-publisher{
-    display:none !important;
-  }
-
-  .game-thumb{
-    display:block !important;
-    width:78px !important;
-    height:44px !important;
-    border-radius:0;
-    object-fit:cover;
-    flex-shrink:0;
-    border:0;
-  }
-
-  .game-row:hover .game-thumb{
-    filter:brightness(1.08);
-  }
-
-  [data-theme="retro"] .game-row.hover-retro:hover .game-thumb{
-    filter:brightness(1.08);
-  }
-
-  .game-meta{
-    min-width:0;
-    flex:1;
-  }
-
-  .game-name{
-    display:block;
-    font-size:14px !important;
-    line-height:1.35 !important;
-    letter-spacing:.07em !important;
-    white-space:normal;
-    overflow:hidden;
-    text-overflow:clip;
-    display:-webkit-box;
-    -webkit-box-orient:vertical;
-  }
-
-  .game-fav{
-    grid-area:fav;
-    position:absolute;
-    top:20%;
-    right:6%;
-    z-index:2;
-    display:grid;
-    place-items:center;
-    width:42px;
-    height:42px;
-    min-width:42px;
-    padding:0;
-    border:1px solid var(--border);
-    border-radius:0;
-    background:var(--panel);
-    color:var(--text-primary);
-    font-size:18px;
-  }
-
-  .game-row.is-favorite .game-fav{
-    border-color:var(--accent);
-    background:var(--accent);
-    color:var(--accent-contrast);
-  }
-
-  .game-trend{
-    display: none;
-  }
-
-  .sparkline-container{
-    display: none;
-  }
-
-  .game-ccu,
-  .game-eng{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    min-height:56px;
-    padding:10px 4px;
-    border:1px solid var(--border);
-    border-radius:0;
-    background:var(--panel);
-    font-size:14px;
-    letter-spacing:.06em;
-    justify-self:stretch !important;
-    box-sizing:border-box;
-    overflow:hidden;
-    text-align:center;
-  }
-
-  .game-ccu{
-    width:100%;
-    min-width:0;
-  }
-
-  .game-eng{
-    width:100%;
-    min-width:0;
-  }
-
-  .game-ccu::before{
-    content:"PLAYERS NOW";
-    margin-bottom:5px;
-    color:var(--text-secondary);
-    font-size:10px;
-    letter-spacing:.12em;
-    width:100%;
-  }
-
-  .game-eng::before{
-    content:"PEAK TODAY";
-    margin-bottom:5px;
-    color:var(--text-secondary);
-    font-size:10px;
-    letter-spacing:.12em;
-    width:100%;
-  }
-
-  .game-reviews::before{
-    content:"REVIEWS";
-  }
-
   .pagination-row{
     width:100%;
     justify-content:space-between;
@@ -651,9 +436,7 @@
     font-size:18px;
   }
 
-  .game-modal-layout,
-  .game-top,
-  .game-body{
+  .game-modal-layout{
     display:flex;
     flex-direction:column;
     height:auto;
@@ -671,121 +454,19 @@
     overflow:visible;
   }
 
-  .game-top{
-    position: relative;
-    gap:12px;
-  }
-
-  .game-img{
-    width:100%;
-    height:auto;
-    max-height:180px;
-    aspect-ratio:16 / 9;
-    object-fit:cover;
-    border-radius:14px;
-  }
-
-  .game-header{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:10px;
-  }
-
-  .external-actions{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-  }
-
-  .external-actions .action-link-btn{
-    width:100%;
-    min-width:0;
-  }
-
-  .game-grid,
   .stats-grid{
     grid-template-columns:1fr;
     gap:10px;
   }
 
-  .game-left,
-  .game-right{
-    width:100%;
-    max-width:100%;
-    display:flex;
-    flex-direction:column;
-    gap:14px;
-    overflow:visible;
-  }
-
-  .description-content{
-    max-height:none;
-    font-size:12px;
-    line-height:1.45;
-  }
-
-  .chart-container{
+  .chart-container:not(.live-stat){
     min-height:180px;
   }
 
-  .favorite-btn,
   .action-link-btn,
   .thumb-btn{
     min-height:44px;
   }
-
-.ratings-inline{
-  display:grid !important;
-  grid-template-columns:1fr;
-  grid-template-areas:
-    "score"
-    "meta";
-  justify-items:center;
-  row-gap:10px;
-  margin-top: 6px;
-}
-
-.rating-number-inline{
-  order:1;
-  line-height:1;
-  margin:0;
-}
-
-.stars-inline,
-.rating-count-inline{
-  order:2;
-}
-
-.stars-inline{
-  grid-area:meta !important;
-  display:inline-flex;
-  align-items:center;
-  white-space:nowrap;
-  gap:2px;
-  margin:0;
-}
-
-.rating-count-inline{
-  grid-area:meta !important;
-  display:inline-flex;
-  align-items:center;
-  white-space:nowrap;
-  margin-left:8px;
-}
-
-.stars-inline + .rating-count-inline{
-  margin-left:0;
-}
-
-.rating-number-inline{
-  grid-area:score !important;
-  margin:0;
-}
-
-.ratings-inline > .stars-inline,
-.ratings-inline > .rating-count-inline{
-  display:inline-flex;
-}
 
 .price{
   position:absolute !important;
@@ -808,10 +489,6 @@
   white-space:nowrap;
 }
 
-.game-header .price{
-  justify-self:end;
-}
-
 .chart-label{
 right: 0px;
 bottom: -15px
@@ -820,33 +497,6 @@ bottom: -15px
 }
 
 @media (max-width: 415px){
-
-  .review-section-body{
-    display:grid !important;
-
-    grid-template-columns:auto 1fr;
-    grid-template-areas:
-      "rate stars"
-      "recommend recommend";
-
-    align-items:center;
-    column-gap:10px;
-    row-gap:14px;
-  }
-
-  .review-section-body{
-    font-size:0;
-  }
-
-  .review-section-body::before{
-    content:"Rate:";
-    grid-area:rate;
-
-    font-size:14px;
-    color:var(--text-primary);
-    white-space:nowrap;
-  }
-
   .review-stars{
     grid-area:stars;
 
@@ -861,18 +511,6 @@ bottom: -15px
     flex:0 0 auto;
     font-size:20px;
     line-height:1;
-  }
-
-  .review-thumbs{
-    grid-area:recommend;
-
-    display:flex !important;
-    align-items:center;
-    justify-content:flex-start;
-    gap:10px;
-
-    font-size:14px;
-    padding-left:0 !important;
   }
 
   .thumb-btn{
@@ -915,21 +553,9 @@ bottom: -15px
     letter-spacing:.10em;
   }
 
-  .stars-inline{
-    font-size:18px;
-  }
-
-  .rating-count-inline{
-    font-size:14px;
-  }
-
   .price{
     min-width:84px;
     height:38px;
     padding:0 12px;
-  }
-
-  .game-content .game-name{
-    padding-right:98px;
   }
 }

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { currentRegion } from "../lib/region";
 
 export const API_URL =
   import.meta.env.VITE_API_URL ||
@@ -11,6 +12,8 @@ const api = axios.create({
   // a cold server fetches 100 games from Steam before its first reply
   timeout: 20000,
   withCredentials: true,
+  // Steam prices differ per country
+  params: { cc: currentRegion.code },
 });
 
 api.interceptors.request.use(

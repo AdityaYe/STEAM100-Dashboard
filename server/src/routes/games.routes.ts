@@ -6,6 +6,12 @@ import {
   getTopGames,
 } from "../controllers/games.controller";
 
+import {
+  getDeals,
+  getNewReleases,
+  getSearch,
+} from "../controllers/discover.controller";
+
 import { requireNumericId } from "../middleware/requireNumericId.middleware";
 
 const router = Router();
@@ -25,6 +31,21 @@ router.get(
 router.get(
   "/game/:id/history",
   getGameHistory
+);
+
+router.get(
+  "/deals",
+  getDeals
+);
+
+router.get(
+  "/new",
+  getNewReleases
+);
+
+router.get(
+  "/search",
+  getSearch
 );
 
 export default router;

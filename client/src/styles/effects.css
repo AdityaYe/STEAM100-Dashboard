@@ -104,13 +104,9 @@ body,
 #root,
 .sidebar,
 .sidebar-top,
-.sidebar-middle,
 .sidebar-bottom,
-.sidebar-divider,
-.sidebar-item,
 .sidebar-collapse,
 .panel,
-.topbar-shell,
 .sidebar svg{
   transition: none !important;
 }
@@ -123,24 +119,20 @@ body,
 
 
 .sidebar-top,
-.sidebar-middle,
 .sidebar-bottom{
   background: var(--panel) !important;
 }
 
-.sidebar-divider,
 .sidebar hr{
   border-color: var(--border) !important;
   background: var(--border) !important;
 }
 
-.sidebar-item,
 .sidebar-collapse{
   background: transparent !important;
   color: var(--text-secondary) !important;
 }
 
-.sidebar-item:hover,
 .sidebar-collapse:hover{
   background: var(--hover-bg) !important;
   color: var(--text-primary) !important;
@@ -157,14 +149,11 @@ body::before{
 
 /* table shell */
 .panel,
-.game-table,
-.dashboard-table{
+.game-table{
   border-color: var(--border) !important;
 }
 
 /* header row */
-.game-table-header,
-.game-table-head,
 .table-head,
 .table-header{
   border-bottom: 1px solid var(--border) !important;
@@ -172,23 +161,18 @@ body::before{
 
 /* each row */
 .game-row,
-.table-row,
-.dashboard-row,
-[class*="game-row"],
-[class*="table-row"]{
+[class*="game-row"]{
   border-top: 0 !important;
   border-bottom: 1px solid var(--border) !important;
 }
 
 /* first row after header */
-.game-row:first-child,
-.table-row:first-child{
+.game-row:first-child{
   border-top: 0 !important;
 }
 
 /* hover rows */
-.game-row:hover,
-.table-row:hover{
+.game-row:hover{
   border-bottom-color: var(--border) !important;
 }
 

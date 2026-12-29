@@ -9,15 +9,10 @@
   min-height:36px;
 }
 
-.sparkline-container .recharts-responsive-container,
-.sparkline-container .recharts-wrapper,
 .sparkline-container svg{
   display:block;
   width:100% !important;
   height:100% !important;
-}
-
-.sparkline-container svg{
   overflow:visible;
 }
 

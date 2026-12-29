@@ -17,6 +17,11 @@ import {
   submitRating,
 } from "../../api/ratings";
 
+import {
+  getPrices,
+  type PriceComparison,
+} from "../../api/prices";
+
 import { useEscape } from "../../hooks/useEscape";
 import { useFavorites } from "../../hooks/useFavorites";
 import { useProtectedAction } from "../../hooks/useProtectedAction";
@@ -32,19 +37,6 @@ import type {
 } from "../../types/api";
 
 const NO_HISTORY: GameHistoryItem[] = [];
-
-const isTruncated = (
-  text: string,
-  limit: number
-) => text.length > limit;
-
-const truncate = (
-  text: string,
-  max: number
-) =>
-  text.length > max
-    ? `${text.slice(0, max)}...`
-    : text;
 
 const TWITCH_SPECIAL_CASES: Record<
   string,
@@ -72,23 +64,6 @@ const getTwitchCategory = (
   );
 };
 
-const handleTooltipMove = (
-  e: React.MouseEvent<HTMLElement>
-) => {
-  const rect =
-    e.currentTarget.getBoundingClientRect();
-
-  e.currentTarget.style.setProperty(
-    "--tooltip-x",
-    `${rect.left + rect.width / 2}px`
-  );
-
-  e.currentTarget.style.setProperty(
-    "--tooltip-y",
-    `${rect.top - 14}px`
-  );
-};
-
 const joinOrNA = (
   values?: string[]
 ) => values?.join(", ") || "N/A";
@@ -99,20 +74,26 @@ type Vote = {
 };
 
 interface Props {
-  /** games on the page, which may be outside the top 100 */
-  games?: Game[];
   selectedGameId: number;
   onClose: () => void;
+  onSelectGame?: (appId: number) => void;
 }
 
 const GameModal = ({
-  games,
   selectedGameId,
   onClose,
+  onSelectGame,
 }: Props) => {
   const [
     activeGameId,
     setActiveGameId,
+  ] = useState(
+    selectedGameId
+  );
+
+  const [
+    prevSelectedGameId,
+    setPrevSelectedGameId,
   ] = useState(
     selectedGameId
   );
@@ -122,6 +103,19 @@ const GameModal = ({
     pendingVote,
     setPendingVote,
   ] = useState<Vote | null>(null);
+
+  if (
+    selectedGameId !==
+    prevSelectedGameId
+  ) {
+    setPrevSelectedGameId(
+      selectedGameId
+    );
+    setActiveGameId(
+      selectedGameId
+    );
+    setPendingVote(null);
+  }
 
   const {
     favorites,
@@ -155,6 +149,7 @@ const GameModal = ({
     data: game,
     isLoading,
     error,
+    refetch: refetchGame,
   } =
     useQuery<GameDetails>({
       queryKey: [
@@ -199,6 +194,21 @@ const GameModal = ({
       staleTime: 0,
     });
 
+  const {
+    data: prices,
+    isLoading: pricesLoading,
+    isError: pricesError,
+  } = useQuery<PriceComparison>({
+    queryKey: [
+      "prices",
+      activeGameId,
+    ],
+    queryFn: () =>
+      getPrices(activeGameId),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+
   /* ---------------------------------- */
   /* derived values                     */
   /* ---------------------------------- */
@@ -217,7 +227,8 @@ const GameModal = ({
 
   const live =
     allGamesData?.data.find(isActive) ??
-    games?.find(isActive);
+    game?.live ??
+    undefined;
 
   const isFavorited =
     favorites.includes(
@@ -233,11 +244,10 @@ const GameModal = ({
   const genres =
     joinOrNA(game?.genres);
 
-const twitchUrl =
-  game?.name
-    ? `https://www.twitch.tv/directory/category/${getTwitchCategory(game.name)}`
-    : "#";
-
+  const twitchUrl =
+    game?.name
+      ? `https://www.twitch.tv/directory/category/${getTwitchCategory(game.name)}`
+      : "#";
 
   /* ---------------------------------- */
   /* actions                            */
@@ -280,16 +290,27 @@ const twitchUrl =
   ) => {
     setPendingVote(null);
     setActiveGameId(appId);
+    onSelectGame?.(appId);
   };
 
   return (
     <GameModalMain
       onClose={onClose}
+      onRetry={() => {
+        void refetchGame();
+      }}
       live={live}
       game={game}
       error={error}
       isLoading={
         isLoading
+      }
+      prices={prices}
+      pricesLoading={
+        pricesLoading
+      }
+      pricesError={
+        pricesError
       }
       allGamesData={
         allGamesData
@@ -315,15 +336,6 @@ const twitchUrl =
       twitchUrl={
         twitchUrl
       }
-      isTruncated={
-        isTruncated
-      }
-      truncate={
-        truncate
-      }
-      handleTooltipMove={
-        handleTooltipMove
-      }
       stats={stats}
       rating={vote.rating}
       recommended={
@@ -337,7 +349,6 @@ const twitchUrl =
           activeGameId
         )
       }
-      
       handleRating={(
         star: number
       ) =>
@@ -348,7 +359,6 @@ const twitchUrl =
               : star,
         })
       }
-      
       handleRecommend={(
         value: boolean
       ) =>

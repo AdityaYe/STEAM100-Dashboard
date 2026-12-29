@@ -1,0 +1,254 @@
+/* =========================================================
+   SEARCH COMBOBOX
+========================================================= */
+
+.search-combobox {
+  position: relative;
+  min-width: 0;
+}
+
+.search-combobox .search-box {
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.search-combobox .search-box:focus-within {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-glow);
+}
+
+.search-combobox .search-input {
+  min-width: 0;
+}
+
+.search-kbd {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-xs);
+  line-height: 1.2;
+  letter-spacing: var(--tracking-tight);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-sm));
+  right: 0;
+  z-index: 350;
+
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  max-height: min(420px, 65vh);
+  overflow-y: auto;
+
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 14px 34px var(--color-shadow-strong);
+}
+
+[data-theme="retro"] .search-dropdown {
+  border-color: var(--color-border-strong);
+  box-shadow:
+    0 12px 28px var(--color-shadow-strong),
+    0 0 14px var(--color-shadow);
+}
+
+.search-dropdown-state {
+  padding: var(--space-lg) var(--space-md);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  letter-spacing: var(--tracking-ui);
+}
+
+.search-dropdown-error {
+  color: var(--color-danger);
+}
+
+.search-listbox {
+  margin: 0;
+  padding: var(--space-xs);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+}
+
+.search-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 48px;
+  padding: var(--space-xs) var(--space-sm);
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+
+  color: var(--color-text);
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.search-option:hover,
+.search-option.is-active {
+  background: var(--color-hover);
+  border-color: var(--color-accent);
+}
+
+[data-theme="retro"] .search-option,
+[data-theme="retro"] .search-option * {
+  cursor: url("/cursors/hand/32x32.png") 10 2, pointer;
+}
+
+[data-theme="retro"] .search-option:hover,
+[data-theme="retro"] .search-option.is-active {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+
+.search-option-thumb {
+  width: 56px;
+  height: 32px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.search-option-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-option-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.search-option-review {
+  min-width: 36px;
+  text-align: right;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.search-option-review--few {
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--tracking-tight);
+}
+
+.search-option-pricing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  min-width: 64px;
+  white-space: nowrap;
+}
+
+.search-option-discount {
+  padding: 2px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-tight);
+}
+
+.search-option-price {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .search-combobox {
+    flex-shrink: 1;
+  }
+
+  .search-dropdown {
+    width: min(400px, calc(100vw - 36px));
+  }
+}
+
+@media (max-width: 767px) {
+  .search-combobox {
+    grid-area: search;
+    position: static;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .search-kbd {
+    display: none;
+  }
+
+  .search-dropdown {
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(360px, 60dvh);
+    border-radius: var(--radius-xl);
+  }
+
+  .search-option {
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+  }
+
+  .search-option-thumb {
+    width: 48px;
+    height: 27px;
+  }
+
+  .search-option-name {
+    font-size: var(--font-size-sm);
+  }
+
+  .search-option-meta {
+    gap: var(--space-xs);
+  }
+
+  .search-option-review {
+    min-width: 30px;
+    font-size: var(--font-size-xs);
+  }
+
+  .search-option-pricing {
+    min-width: 52px;
+  }
+
+  .search-option-price {
+    font-size: var(--font-size-xs);
+  }
+}

@@ -26,6 +26,10 @@ The application follows a modern client-server architecture with a dedicated fro
 ## Key Features
 
 ### Analytics Dashboard
+- A plain "worth buying?" verdict with reasons for every game, from reviews, price and price history
+- Deals and New Releases pages with filters that can be shared as a link
+- Search for any game on Steam, with a shareable link per game
+- Steam prices in the visitor's own currency, plus other stores and the all-time low from CheapShark (US dollars)
 - Tracks the Top 100 games on Steam
 - Live player counts from Valve's Steam Web API (Valve recounts every 5 minutes)
 - Sortable performance metrics

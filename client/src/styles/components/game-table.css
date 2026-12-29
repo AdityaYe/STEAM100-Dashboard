@@ -13,60 +13,66 @@
   border-bottom:1px solid var(--border);
 }
 
+.table-head-copy{
+  min-width:0;
+}
+
 .table-title{
   margin:0;
   padding-left:12px;
   border-left:4px solid var(--accent);
-  font-size:1.35rem !important;
-  font-weight: 700 !important;
+  font-size:1.35rem;
+  font-weight:700;
   line-height:1.2;
-  letter-spacing: 0.12em !important;
+  letter-spacing:0.12em;
   text-transform:uppercase;
 }
 
-.game-grid-row {
-  display: grid;
-  grid-template-columns: 80px 60px 2fr 1fr 1fr 1fr;
-  align-items: center;
-  gap: var(--space-sm);
-
-  padding: var(--space-md) var(--space-lg);
+.table-subtitle{
+  margin:var(--space-xs) 0 0;
+  padding-left:calc(12px + 4px);
+  font-size:var(--font-size-sm);
+  line-height:1.4;
+  color:var(--text-secondary);
 }
 
 .table-grid{
   display:grid;
   grid-template-columns:
-    80px
-    60px
-    minmax(0, 2.4fr)
-    140px
-    1fr
-    1fr
-    110px
-    !important;
+    44px
+    36px
+    minmax(0, 2.2fr)
+    96px
+    122px
+    82px
+    150px
+    144px;
   align-items:center;
-  gap:0;
+  column-gap:10px;
+  row-gap:0;
 }
 
 .table-header-row{
   padding:11px 18px;
   border-bottom:1px solid var(--border);
 
-  font-weight: 500 !important;
-  font-size:.70rem !important;
-  letter-spacing:.14em !important;
+  font-weight:500;
+  font-size:.70rem;
+  letter-spacing:.12em;
   text-transform:uppercase;
   color:var(--text-secondary);
 }
 
-.table-header-row > div:nth-child(4),
-.table-header-row > div:nth-child(5),
-.table-header-row > div:nth-child(6),
-.table-header-row > div:nth-child(7){
+.table-header-row > div{
   justify-self:start;
   text-align:left;
+  white-space:nowrap;
 }
 
+.table-header-row > .col-save{
+  justify-self:center;
+  text-align:center;
+}
 
 .sortable{
   letter-spacing:inherit;
@@ -82,7 +88,11 @@
 
 .dashboard-shell{
   position: relative;
-  height: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  height: auto;
+  min-height: 0;
   margin-bottom: 8px;
 }
 
@@ -181,8 +191,6 @@
 }
 
 .status-text{
-  position:absolute;
-  inset:0;
   display:flex;
   align-items:center;
   justify-content:flex-end;
@@ -190,7 +198,6 @@
   letter-spacing:.08em;
   color:var(--text-secondary);
   opacity:1;
-  margin-top: 20px;
   animation: fadePulse 1.2s infinite ease-in-out;
 }
 
@@ -213,102 +220,125 @@
 
 /* GAME ROW */
 
-.game-mobile-title,
-.game-mobile-stats{
-  display:contents;
+.game-mobile-unit{
+  display:none;
 }
 
-.game-row{
+.game-table-inner .game-row{
   display:grid;
   grid-template-columns:
-    80px
-    60px
-    minmax(0, 2.4fr)
-    140px
-    1fr
-    1fr
-    110px
-    !important;
+    44px
+    36px
+    minmax(0, 2.2fr)
+    96px
+    122px
+    82px
+    150px
+    144px;
   align-items:center;
-  min-height: 64px;
+  column-gap:10px;
+  row-gap:0;
+  min-height:64px;
 
-  padding:12px 18px !important;
+  padding:10px 18px;
   border-bottom:1px solid var(--border);
 
   cursor:pointer;
   transition:background .18s ease;
 }
 
-.game-row:hover{
-  background:rgba(255,255,255,.02);
+.game-table-inner .game-row:hover{
+  background:var(--hover);
 }
-
 
 /* favorite column */
 .game-fav{
-  display:flex;
+  display:inline-flex;
   align-items:center;
   justify-content:center;
-  padding-right: 3.5em;
-
-  font-size:16px;
-  line-height:1;
+  justify-self:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:1px solid var(--border);
+  border-radius:var(--radius-md);
+  background:var(--panel);
+  color:var(--text-secondary);
   cursor:pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background var(--transition-fast);
 }
 
+.game-fav:hover{
+  border-color:var(--accent);
+  color:var(--text-primary);
+}
+
+.game-row.is-favorite .game-fav{
+  border-color:var(--color-favorite);
+  color:var(--color-favorite);
+}
 
 /* rank */
 .game-rank{
-  font-size:.95rem;
+  font-size:.86rem;
+  font-weight:500;
+  letter-spacing:0.06em;
+  justify-self:start;
+  text-align:left;
 }
-
 
 /* game info */
 .game-info{
+  grid-column:auto;
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:10px;
   min-width:0;
 }
 
 .game-thumb{
-  width:48px !important;
-  height:32px !important;
+  width:56px;
+  height:34px;
   object-fit:cover;
-  border-radius:3px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
   flex-shrink:0;
 }
 
 .game-meta{
   min-width:0;
+  flex:1;
 }
 
-.game-name{
+.game-table-inner .game-name{
   display:block;
   max-width:100%;
+  padding:0;
   text-align:left;
   cursor:inherit;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
 
-  font-size: 0.82rem !important;
-  font-weight: 500 !important;
-  line-height: 1.15 !important;
-  letter-spacing: 0.10em !important;
-  text-transform: uppercase;
-
-  font-size:.95rem;
+  font-size:0.82rem;
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--text-primary);
 }
 
-.game-publisher{
-  margin-top:4px;
+.game-table-inner .game-publisher{
+  margin-top:3px;
 
-  font-weight: 400 !important;
-  letter-spacing: 0.06rem;
-  font-size:.70rem !important;
+  font-weight:400;
+  letter-spacing:0.04rem;
+  font-size:.70rem;
   color:var(--text-secondary);
-  opacity: 0.9;
+  opacity:0.9;
 
   white-space:nowrap;
   overflow:hidden;
@@ -320,37 +350,480 @@
   display:flex;
   align-items:center;
   min-height:36px;
-  justify-content: flex-start;
-  padding-left: 0;
-  width: 120px;
+  justify-content:flex-start;
+  padding-left:0;
+  width:96px;
+  overflow:hidden;
 }
-
 
 /* numeric columns */
-.game-rank,
 .game-ccu,
 .game-eng{
-  font-weight: 500 !important;
-  font-size: 0.82rem;
-  letter-spacing: 0.06em;
-  justify-self: start;
-  text-align: left;
+  grid-column:auto;
+  font-weight:500;
+  font-size:0.82rem;
+  letter-spacing:0.04em;
+  justify-self:start;
+  text-align:left;
+  white-space:nowrap;
 }
 
+.game-verdict,
+.game-price{
+  min-width:0;
+  justify-self:start;
+}
 
-/* favorite state */
-.game-row.is-favorite .game-fav{
+/* retro hover contrast on desktop rows */
+@media (min-width: 768px){
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .game-name,
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .game-publisher,
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .game-rank,
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .game-ccu,
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .game-reviews,
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .discover-current-price,
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .discover-old-price{
+    color:var(--accent-contrast);
+  }
+
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .discover-verdict,
+  [data-theme="retro"] .game-table-inner .game-row.hover-retro:hover .discover-discount{
+    background:var(--panel);
+  }
+}
+
+/* TABLET & COMPACT DESKTOP (768px - 1199px): hide Trend so 7 columns fit cleanly */
+@media (min-width: 768px) and (max-width: 1199px){
+  .table-grid,
+  .table-header-row,
+  .game-table-inner .game-row{
+    grid-template-columns:
+      38px
+      28px
+      minmax(120px, 1.8fr)
+      112px
+      66px
+      128px
+      118px;
+    column-gap:8px;
+    padding-left:12px;
+    padding-right:12px;
+  }
+
+  .table-header-row > .col-trend,
+  .game-trend{
+    display:none;
+  }
+
+  .table-header-row > .col-ccu,
+  .table-header-row > .col-reviews,
+  .game-reviews{
+    display:block;
+    grid-column:auto;
+  }
+
+  .game-thumb{
+    width:46px;
+    height:30px;
+  }
+
+  .game-fav{
+    width:32px;
+    height:32px;
+  }
+
+  .game-verdict .discover-verdict{
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 920px){
+  .table-grid,
+  .table-header-row,
+  .game-table-inner .game-row{
+    grid-template-columns:
+      34px
+      24px
+      minmax(96px, 1fr)
+      98px
+      64px
+      106px
+      86px;
+    column-gap:6px;
+    padding-left:10px;
+    padding-right:10px;
+  }
+
+  .game-thumb{
+    display:none;
+  }
+}
+
+/* MOBILE CARDS (<= 767px): compact card matching DiscoverRow */
+@media (max-width: 767px){
+  .table-subtitle{
+    padding-left:12px;
+    font-size:12px;
+  }
+
+  .game-table-inner{
+    padding-bottom:10px;
+  }
+
+  .table-header-row{
+    display:none;
+  }
+
+  .game-table-inner .game-row{
+    position:relative;
+    display:grid;
+    grid-template-columns:22px auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "rank info info info"
+      "ccu ccu reviews verdict"
+      "price price price price";
+    align-items:center;
+    column-gap:8px;
+    row-gap:5px;
+    min-height:0;
+    margin:8px 10px 0;
+    padding:10px 12px;
+    border:1px solid var(--border) !important;
+    border-radius:12px;
+    background:var(--panel);
+    overflow:hidden;
+  }
+
+  .game-table-inner .game-row > *:not(.game-fav){
+    width:auto;
+    max-width:100%;
+    justify-self:start;
+  }
+
+  .game-fav{
+    position:absolute;
+    top:6px;
+    right:8px;
+    z-index:2;
+    width:40px;
+    height:40px;
+    min-width:40px;
+    border-radius:var(--radius-md);
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:var(--text-secondary);
+  }
+
+  .game-row.is-favorite .game-fav{
+    border-color:var(--color-favorite);
+    background:var(--panel);
+    color:var(--color-favorite);
+  }
+
+  .game-rank{
+    grid-area:rank;
+    display:inline-flex;
+    align-items:center;
+    min-width:20px;
+    margin:0;
+    font-size:12px;
+    font-weight:700;
+    color:var(--accent);
+  }
+
+  .game-info{
+    grid-area:info;
+    width:100%;
+    padding-right:48px;
+    gap:8px;
+  }
+
+  .game-thumb{
+    display:block;
+    width:60px;
+    height:34px;
+    border-radius:var(--radius-sm);
+  }
+
+  .game-table-inner .game-name{
+    font-size:0.82rem;
+    line-height:1.2;
+    letter-spacing:0.04em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    display:block;
+  }
+
+  .game-table-inner .game-publisher{
+    display:block;
+    margin-top:2px;
+    font-size:11px;
+  }
+
+  .game-trend{
+    display:none;
+  }
+
+  .game-ccu,
+  .game-reviews{
+    display:inline-flex;
+    flex-direction:row;
+    align-items:baseline;
+    justify-content:flex-start;
+    gap:4px;
+    min-height:0;
+    padding:0;
+    border:0;
+    background:transparent;
+    font-size:12px;
+    letter-spacing:0.02em;
+    color:var(--text-primary);
+    width:auto;
+  }
+
+  .game-ccu{
+    grid-area:ccu;
+  }
+
+  .game-reviews{
+    grid-area:reviews;
+    color:var(--text-secondary);
+  }
+
+  .game-mobile-unit{
+    display:inline;
+    font-size:11px;
+    color:var(--text-secondary);
+  }
+
+  .game-table-inner .game-row > .game-verdict{
+    grid-area:verdict;
+    justify-self:end;
+    min-width:0;
+    max-width:100%;
+  }
+
+  .game-price{
+    grid-area:price;
+    width:100%;
+  }
+}
+
+/* =========================================================
+   HOME DISCOVERY STRIP
+========================================================= */
+
+.home-strip{
+  width:100%;
+  min-width:0;
+}
+
+.game-rank-change{
+  font-size:12px;
+  white-space:nowrap;
+}
+
+.game-rank-change--up{ color:var(--color-success); }
+.game-rank-change--down{ color:var(--color-danger); }
+.game-rank-change--same{ color:var(--text-secondary); }
+
+.home-strip-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:var(--space-md);
+}
+
+.home-strip-card{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:10px 12px;
+  min-width:0;
+  overflow:hidden;
+}
+
+.home-strip-card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:6px;
+  border-bottom:1px solid var(--border);
+}
+
+.home-strip-heading{
+  margin:0;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11px;
+  font-weight:700;
+  line-height:1.2;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--text-secondary);
+  text-decoration:none;
+}
+
+.home-strip-heading--link{
+  color:var(--text-primary);
+  transition:color var(--transition-fast);
+}
+
+.home-strip-heading--link:hover{
   color:var(--accent);
 }
 
-.game-table-inner{
-  width:100%;
+.home-strip-heading--link:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+  border-radius:var(--radius-sm);
 }
 
-.external-actions {
-  display: flex;
-  gap: 10px;
-  margin-top: 12px;
+.home-strip-list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.home-strip-list-item{
+  min-width:0;
+}
+
+.home-strip-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  padding:4px 6px;
+  border:1px solid transparent;
+  border-radius:var(--radius-md);
+  background:transparent;
+  color:var(--text-primary);
+  text-align:left;
+  cursor:pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.home-strip-item:hover{
+  background:var(--hover);
+  border-color:var(--border);
+}
+
+.home-strip-item:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:1px;
+  border-color:var(--accent);
+}
+
+.home-strip-thumb{
+  width:46px;
+  height:26px;
+  object-fit:cover;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--border);
+  background:var(--color-surface-muted);
+  flex-shrink:0;
+}
+
+.home-strip-item-copy{
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  min-width:0;
+  flex:1;
+}
+
+.home-strip-name{
+  font-size:12px;
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:0.03em;
+  color:var(--text-primary);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.home-strip-fact{
+  font-size:11px;
+  line-height:1.2;
+  color:var(--text-secondary);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* HomeStrip mobile: single compact horizontal swipeable row */
+@media (max-width: 767px){
+  .home-strip-grid{
+    display:flex;
+    flex-direction:row;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    gap:8px;
+    padding-bottom:2px;
+    scrollbar-width:none;
+  }
+
+  .home-strip-grid::-webkit-scrollbar{
+    display:none;
+  }
+
+  .home-strip-card{
+    flex:0 0 82%;
+    scroll-snap-align:start;
+    gap:4px;
+    padding:8px 10px;
+    border-radius:14px;
+  }
+
+  .home-strip-card-head{
+    padding-bottom:4px;
+  }
+
+  .home-strip-heading{
+    font-size:10px;
+  }
+
+  .home-strip-list{
+    gap:2px;
+  }
+
+  .home-strip-item{
+    padding:2px 4px;
+    gap:6px;
+  }
+
+  .home-strip-thumb{
+    width:36px;
+    height:20px;
+  }
+
+  .home-strip-item-copy{
+    flex-direction:row;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:6px;
+  }
+
+  .home-strip-name{
+    font-size:11px;
+  }
+
+  .home-strip-fact{
+    font-size:10px;
+    flex-shrink:0;
+  }
 }
 
 .action-link-btn {
@@ -439,4 +912,3 @@
 
   color: var(--accent);
 }
-

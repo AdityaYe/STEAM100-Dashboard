@@ -3,8 +3,6 @@ import {
   useMemo,
   useState,
   useCallback,
-  lazy,
-  Suspense,
 } from "react";
 
 import {
@@ -22,77 +20,47 @@ import {
 } from "../api/games";
 import { getFavoriteGames } from "../api/favorites";
 
-
-import GameTable from "../features/games/GameTable";
+import GameTable, {
+  type SortKey,
+} from "../features/games/GameTable";
 import GameTableSkeleton from "../features/games/GameTableSkeleton";
+import HomeStrip from "../features/home/HomeStrip";
 
-import type {
-  GameResponse,
-} from "../types/api";
+import type { GameResponse } from "../types/api";
 
 import { useDebounce } from "../hooks/useDebounce";
 import { useFavorites } from "../hooks/useFavorites";
 
-import type {
-  SortKey,
-} from "../features/games/GameTable";
-
-const GameModal = lazy(
-  () =>
-    import(
-      "../features/game-modal/GameModal"
-    )
-);
-
-type SortOrder =
-  | "asc"
-  | "desc";
+type SortOrder = "asc" | "desc";
 
 type LayoutContext = {
   selectedGenres: string[];
-  setSelectedGenres: React.Dispatch<
-    React.SetStateAction<string[]>
-  >;
+  setSelectedGenres: React.Dispatch<React.SetStateAction<string[]>>;
   search: string;
-  setSearch: React.Dispatch<
-    React.SetStateAction<string>
-  >;
+  setSearch: React.Dispatch<React.SetStateAction<string>>;
+  openGame: (appId: number) => void;
 };
 
-const VALID_SORT_KEYS: SortKey[] =
-  [
-    "ccu",
-    "peak",
-    "reviewScore",
-  ];
+const VALID_SORT_KEYS: SortKey[] = ["ccu", "rating"];
 
 const isValidSortKey = (
   value: string | null
 ): value is SortKey =>
   value !== null &&
-  VALID_SORT_KEYS.includes(
-    value as SortKey
-  );
+  VALID_SORT_KEYS.includes(value as SortKey);
 
 const Dashboard = () => {
-  const [
-    searchParams,
-    setSearchParams,
-  ] = useSearchParams();
-
-  const location =
-    useLocation();
-
-  const navigate =
-    useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const {
     selectedGenres,
     setSelectedGenres,
     search,
     setSearch,
-  } =
-    useOutletContext<LayoutContext>();
+    openGame,
+  } = useOutletContext<LayoutContext>();
 
   const {
     favorites,
@@ -101,63 +69,45 @@ const Dashboard = () => {
     userId,
   } = useFavorites();
 
-  const isFavoritesMode =
-    location.pathname ===
-    "/favorites";
+  const isFavoritesMode = location.pathname === "/favorites";
 
-  const initialSort =
-    searchParams.get(
-      "sortBy"
+  const initialSort = searchParams.get("sortBy");
+
+  const [page, setPage] = useState<number>(
+    Math.max(
+      1,
+      Math.floor(Number(searchParams.get("page"))) || 1
+    )
+  );
+
+  const [sortBy, setSortBy] = useState<SortKey>(
+    isValidSortKey(initialSort) ? initialSort : "ccu"
+  );
+
+  const [order, setOrder] = useState<SortOrder>(
+    searchParams.get("order") === "asc" ? "asc" : "desc"
+  );
+
+  const [hasExplicitFavoritesSort, setHasExplicitFavoritesSort] =
+    useState<boolean>(
+      isFavoritesMode && isValidSortKey(initialSort)
     );
 
-  const [page, setPage] =
-    useState<number>(
-      Math.max(
-        1,
-        Math.floor(
-          Number(
-            searchParams.get(
-              "page"
-            )
-          )
-        ) || 1
-      )
-    );
-
-  const [sortBy, setSortBy] =
-    useState<SortKey>(
-      isValidSortKey(
-        initialSort
-      )
-        ? initialSort
-        : "ccu"
-    );
-
-  const [order, setOrder] =
-    useState<SortOrder>(
-      searchParams.get(
-        "order"
-      ) === "asc"
-        ? "asc"
-        : "desc"
-    );
-
-  const [
-    selectedGame,
-    setSelectedGame,
-  ] = useState<
-    number | null
-  >(null);
-
-  const debouncedSearch =
-    useDebounce(
-      search,
-      300
-    );
+  const debouncedSearch = useDebounce(search, 300);
 
   /* ---------------------------------- */
-  /* reset page when the list changes   */
+  /* reset page / fav sort on route     */
   /* ---------------------------------- */
+
+  const [prevPath, setPrevPath] = useState(location.pathname);
+  if (location.pathname !== prevPath) {
+    setPrevPath(location.pathname);
+    if (location.pathname === "/favorites") {
+      setHasExplicitFavoritesSort(
+        isValidSortKey(searchParams.get("sortBy"))
+      );
+    }
+  }
 
   const listKey = [
     location.pathname,
@@ -165,8 +115,7 @@ const Dashboard = () => {
     ...selectedGenres,
   ].join("|");
 
-  const [prevListKey, setPrevListKey] =
-    useState(listKey);
+  const [prevListKey, setPrevListKey] = useState(listKey);
 
   if (listKey !== prevListKey) {
     setPrevListKey(listKey);
@@ -177,113 +126,83 @@ const Dashboard = () => {
   /* games query                        */
   /* ---------------------------------- */
 
-  const gamesQuery =
-    useQuery<GameResponse>({
-      queryKey: [
-        "games",
+  const gamesQuery = useQuery<GameResponse>({
+    queryKey: [
+      "games",
+      page,
+      debouncedSearch,
+      sortBy,
+      order,
+      selectedGenres,
+    ],
+    queryFn: () =>
+      getGames(
         page,
         debouncedSearch,
         sortBy,
         order,
-        selectedGenres,
-      ],
-      queryFn: () =>
-        getGames(
-          page,
-          debouncedSearch,
-          sortBy,
-          order,
-          selectedGenres
-        ),
-      ...LIVE_QUERY_OPTIONS,
-      enabled:
-        !isFavoritesMode,
-      placeholderData:
-        (
-          previous
-        ) =>
-          previous,
-    });
+        selectedGenres
+      ),
+    ...LIVE_QUERY_OPTIONS,
+    enabled: !isFavoritesMode,
+    placeholderData: (previous) => previous,
+  });
 
-  const favoriteGamesQuery =
-    useQuery<GameResponse>({
-      queryKey: [
-        "favoriteGames",
-        userId,
-        favorites,
-      ],
-      queryFn:
-        getFavoriteGames,
-      ...LIVE_QUERY_OPTIONS,
-      enabled:
-        isFavoritesMode &&
-        favorites.length > 0,
-      placeholderData:
-        (
-          previous
-        ) =>
-          previous,
-    });
+  const favoriteGamesQuery = useQuery<GameResponse>({
+    queryKey: ["favoriteGames", userId, favorites],
+    queryFn: getFavoriteGames,
+    ...LIVE_QUERY_OPTIONS,
+    enabled: isFavoritesMode && favorites.length > 0,
+    placeholderData: (previous) => previous,
+  });
 
   const {
     data,
     isLoading,
     isPlaceholderData,
+    isFetching,
     error,
-  } = isFavoritesMode
-    ? favoriteGamesQuery
-    : gamesQuery;
+  } = isFavoritesMode ? favoriteGamesQuery : gamesQuery;
 
   /* ---------------------------------- */
   /* url sync                           */
   /* ---------------------------------- */
 
   useEffect(() => {
-    const params =
-      new URLSearchParams();
-
-    params.set(
-      "page",
-      String(page)
-    );
-
-    params.set(
-      "sortBy",
-      sortBy
-    );
-
-    params.set(
-      "order",
-      order
-    );
-
-    if (
-      debouncedSearch
-    ) {
-      params.set(
-        "search",
-        debouncedSearch
-      );
-    }
-
-    if (
-      selectedGenres.length >
-      0
-    ) {
-      params.set(
-        "genres",
-        selectedGenres.join(
-          ","
-        )
-      );
-    }
-
     // replace, so Back leaves the page instead of undoing each filter
     setSearchParams(
-      params,
+      (prev) => {
+        const params = new URLSearchParams();
+
+        if (!isFavoritesMode) {
+          params.set("page", String(page));
+          params.set("sortBy", sortBy);
+          params.set("order", order);
+        } else if (hasExplicitFavoritesSort) {
+          params.set("sortBy", sortBy);
+          params.set("order", order);
+        }
+
+        if (debouncedSearch) {
+          params.set("search", debouncedSearch);
+        }
+
+        if (selectedGenres.length > 0) {
+          params.set("genres", selectedGenres.join(","));
+        }
+
+        const openGameId = prev.get("game");
+        if (openGameId) {
+          params.set("game", openGameId);
+        }
+
+        return params;
+      },
       { replace: true }
     );
   }, [
+    isFavoritesMode,
+    hasExplicitFavoritesSort,
     page,
     sortBy,
     order,
@@ -292,72 +211,59 @@ const Dashboard = () => {
     setSearchParams,
   ]);
 
-
   /* ---------------------------------- */
   /* derived values                     */
   /* ---------------------------------- */
 
+  const displayedGames = useMemo(() => {
+    const games = data?.data ?? [];
 
-  const displayedGames =
-    useMemo(() => {
-      const games =
-        data?.data ?? [];
+    if (!isFavoritesMode) {
+      return games;
+    }
 
-      if (
-        !isFavoritesMode
-      ) {
-        return games;
-      }
+    const term = debouncedSearch.toLowerCase();
 
-      const term =
-        debouncedSearch.toLowerCase();
+    const list = games.filter(
+      (game) =>
+        favorites.includes(game.appId) &&
+        game.name.toLowerCase().includes(term) &&
+        (selectedGenres.length === 0 ||
+          game.genres.some((genre) =>
+            selectedGenres.includes(genre)
+          ))
+    );
 
-      const list =
-        games.filter(
-          (
-            game
-          ) =>
-            favorites.includes(
-              game.appId
-            ) &&
-            game.name
-              .toLowerCase()
-              .includes(term) &&
-            (selectedGenres.length === 0 ||
-              game.genres.some(
-                (genre) =>
-                  selectedGenres.includes(
-                    genre
-                  )
-              ))
-        );
+    if (!hasExplicitFavoritesSort) {
+      return [...list].sort((a, b) => {
+        const aOnSale = a.discount > 0 ? 1 : 0;
+        const bOnSale = b.discount > 0 ? 1 : 0;
+        if (bOnSale !== aOnSale) return bOnSale - aOnSale;
+        if (b.discount !== a.discount) return b.discount - a.discount;
+        if (b.rating !== a.rating) return b.rating - a.rating;
+        return b.ccu - a.ccu;
+      });
+    }
 
-      return list.sort(
-        (a, b) =>
-          order === "desc"
-            ? b[sortBy] - a[sortBy]
-            : a[sortBy] - b[sortBy]
-      );
-    }, [
-      isFavoritesMode,
-      data,
-      debouncedSearch,
-      selectedGenres,
-      favorites,
-      sortBy,
-      order,
-    ]);
+    return [...list].sort((a, b) =>
+      order === "desc"
+        ? b[sortBy] - a[sortBy]
+        : a[sortBy] - b[sortBy]
+    );
+  }, [
+    isFavoritesMode,
+    hasExplicitFavoritesSort,
+    data,
+    debouncedSearch,
+    selectedGenres,
+    favorites,
+    sortBy,
+    order,
+  ]);
 
-  const totalPages =
-    isFavoritesMode
-      ? 1
-      : Math.max(
-          1,
-          Math.ceil(
-            (data?.total ||
-              0) / 10
-          )
-        );
+  const totalPages = isFavoritesMode
+    ? 1
+    : Math.max(1, Math.ceil((data?.total || 0) / 10));
 
   // a shared or old link can point past the last page
   if (
@@ -373,93 +279,63 @@ const Dashboard = () => {
   /* handlers                           */
   /* ---------------------------------- */
 
-  const handleSelectGame =
-    useCallback(
-      (
-        id: number
-      ) => {
-        setSelectedGame(
-          id
-        );
-      },
-      []
-    );
+  const handleSelectGame = useCallback(
+    (id: number) => {
+      openGame(id);
+    },
+    [openGame]
+  );
 
-  const handleCloseModal =
-    useCallback(() => {
-      setSelectedGame(
-        null
-      );
-    }, []);
+  const handlePrevPage = useCallback(() => {
+    setPage((prev) => Math.max(prev - 1, 1));
+  }, [setPage]);
 
-  const handlePrevPage =
-    useCallback(() => {
-      setPage(
-        (
-          prev
-        ) =>
-          Math.max(
-            prev - 1,
-            1
-          )
-      );
-    }, [setPage]);
+  const handleNextPage = useCallback(() => {
+    setPage((prev) => prev + 1);
+  }, [setPage]);
 
-  const handleNextPage =
-    useCallback(() => {
-      setPage(
-        (
-          prev
-        ) =>
-          prev + 1
-      );
-    }, [setPage]);
+  const handleSort = useCallback(
+    (field: SortKey) => {
+      setPage(1);
 
-  const handleSort =
-    useCallback(
-      (
-        field: SortKey
-      ) => {
-        setPage(1);
+      if (isFavoritesMode && !hasExplicitFavoritesSort) {
+        setHasExplicitFavoritesSort(true);
+        setSortBy(field);
+        setOrder("desc");
+        return;
+      }
 
-        if (
-          sortBy ===
-          field
-        ) {
-          setOrder(
-            (
-              prev
-            ) =>
-              prev ===
-              "desc"
-                ? "asc"
-                : "desc"
-          );
-          return;
-        }
+      if (sortBy === field) {
+        setOrder((prev) => (prev === "desc" ? "asc" : "desc"));
+        return;
+      }
 
-        setSortBy(
-          field
-        );
+      setSortBy(field);
+      setOrder("desc");
+    },
+    [isFavoritesMode, hasExplicitFavoritesSort, sortBy, setPage]
+  );
 
-        setOrder(
-          "desc"
-        );
-      },
-      [sortBy, setPage]
-    );
+  const showHomeStrip =
+    !isFavoritesMode &&
+    page === 1 &&
+    debouncedSearch === "" &&
+    selectedGenres.length === 0;
+
+  const tableSubtitle = isFavoritesMode
+    ? hasExplicitFavoritesSort
+      ? "Your watchlist."
+      : "Your watchlist. Games on sale appear first."
+    : undefined;
 
   /* ---------------------------------- */
   /* states                             */
   /* ---------------------------------- */
 
-  if (
-    isLoading ||
-    (isFavoritesMode &&
-      favoritesLoading)
-  ) {
+  if (isLoading || (isFavoritesMode && favoritesLoading)) {
     return (
       <div className="dashboard-shell">
+        {showHomeStrip && <HomeStrip onSelect={handleSelectGame} />}
         <GameTableSkeleton />
       </div>
     );
@@ -469,31 +345,27 @@ const Dashboard = () => {
   if (error && !data) {
     return (
       <div className="dashboard-shell">
-        <div className="empty-state">
-          Failed to load games
-        </div>
+        <div className="empty-state">Failed to load games</div>
       </div>
     );
   }
 
   return (
     <div className="dashboard-shell">
-      {isPlaceholderData && (
-          <div className="status-text">
-            <span className="status-dot" />
-            Updating...
-          </div>
-        )}
+      {showHomeStrip && <HomeStrip onSelect={handleSelectGame} />}
 
-      {displayedGames.length ===
-      0 ? (
-        isFavoritesMode &&
-        favorites.length === 0 ? (
+      {isPlaceholderData && isFetching && (
+        <div className="status-text">
+          <span className="status-dot" />
+          Updating...
+        </div>
+      )}
+
+      {displayedGames.length === 0 ? (
+        isFavoritesMode && favorites.length === 0 ? (
           <div className="favorites-empty-wrap">
             <div className="favorites-empty panel">
-              <div className="favorites-empty-icon">
-                ♥
-              </div>
+              <div className="favorites-empty-icon">♥</div>
 
               <h2 className="favorites-empty-title">
                 NO FAVORITES YET
@@ -504,10 +376,9 @@ const Dashboard = () => {
               </p>
 
               <button
+                type="button"
                 className="favorites-empty-btn"
-                onClick={() =>
-                  navigate("/")
-                }
+                onClick={() => navigate("/")}
               >
                 BROWSE GAMES
               </button>
@@ -515,9 +386,7 @@ const Dashboard = () => {
           </div>
         ) : (
           <div className="empty-state">
-            <p className="empty-title">
-              No games found
-            </p>
+            <p className="empty-title">No games found</p>
 
             <p className="empty-subtitle">
               Try a different search or clear filters
@@ -543,33 +412,20 @@ const Dashboard = () => {
                 ? "YOUR FAVORITES"
                 : "TOP 100 STEAM GAMES"
             }
-            games={
-              displayedGames
-            }
-            onSelect={
-              handleSelectGame
-            }
-            favorites={
-              favorites
-            }
-            onToggleFavorite={
-              toggleFavorite
-            }
-            handleSort={
-              handleSort
-            }
+            subtitle={tableSubtitle}
+            games={displayedGames}
+            onSelect={handleSelectGame}
+            favorites={favorites}
+            onToggleFavorite={toggleFavorite}
+            handleSort={handleSort}
             sortBy={
-              sortBy
+              isFavoritesMode && !hasExplicitFavoritesSort
+                ? null
+                : sortBy
             }
-            order={
-              order
-            }
-            selectedGenres={
-              selectedGenres
-            }
-            setSelectedGenres={
-              setSelectedGenres
-            }
+            order={order}
+            selectedGenres={selectedGenres}
+            setSelectedGenres={setSelectedGenres}
             page={page}
           />
         </div>
@@ -578,10 +434,9 @@ const Dashboard = () => {
       {isFavoritesMode && (
         <div>
           <button
+            type="button"
             className="btn-outline"
-            onClick={() =>
-              navigate("/")
-            }
+            onClick={() => navigate("/")}
           >
             ← DASHBOARD
           </button>
@@ -591,13 +446,10 @@ const Dashboard = () => {
       {!isFavoritesMode && (
         <div className="pagination-row">
           <button
+            type="button"
             className="pager-btn"
-            disabled={
-              page === 1
-            }
-            onClick={
-              handlePrevPage
-            }
+            disabled={page === 1}
+            onClick={handlePrevPage}
           >
             ◀ PREV
           </button>
@@ -607,34 +459,14 @@ const Dashboard = () => {
           </div>
 
           <button
+            type="button"
             className="pager-btn"
-            disabled={
-              page >=
-                totalPages
-            }
-            onClick={
-              handleNextPage
-            }
+            disabled={page >= totalPages}
+            onClick={handleNextPage}
           >
             NEXT ▶
           </button>
         </div>
-      )}
-
-      {selectedGame && (
-        <Suspense fallback={null}>
-          <GameModal
-            games={
-              data?.data
-            }
-            selectedGameId={
-              selectedGame
-            }
-            onClose={
-              handleCloseModal
-            }
-          />
-        </Suspense>
       )}
     </div>
   );

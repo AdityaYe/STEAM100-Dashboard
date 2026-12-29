@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 
 import {
   Home,
+  Tag,
+  Sparkles,
   LogIn,
   UserPlus,
   LogOut,
@@ -24,14 +26,25 @@ type Props = {
   setSelectedGenres: React.Dispatch<
     React.SetStateAction<string[]>
   >;
+  desktopThemeSwitcher?: React.ReactNode;
 };
 
 
 const NAV_ITEMS = [
   {
     icon: Home,
-    label: "Home",
+    label: "Top 100",
     path: "/",
+  },
+  {
+    icon: Tag,
+    label: "Deals",
+    path: "/deals",
+  },
+  {
+    icon: Sparkles,
+    label: "New",
+    path: "/new",
   },
   {
     icon: Heart,
@@ -43,6 +56,7 @@ const NAV_ITEMS = [
 const Sidebar = ({
   selectedGenres,
   setSelectedGenres,
+  desktopThemeSwitcher,
 }: Props) => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -108,6 +122,10 @@ const Sidebar = ({
     );
   };
 
+  const showGenres =
+    location.pathname === "/" ||
+    location.pathname === "/favorites";
+
   const toggleGenre = (
     genre: string
   ) => {
@@ -168,33 +186,39 @@ const Sidebar = ({
             icon: Icon,
             label,
             path,
-          }) => (
-            <button
-              key={label}
-              aria-label={label}
-              title={label}
-              onClick={() =>
-                navigate(path)
-              }
-              className={`sidebar-nav-btn ${
-                isActive(path)
-                  ? "active-item glow"
-                  : "hover-retro"
-              }`}
-            >
-              <Icon size={20} />
+          }) => {
+            const active = isActive(path);
+            return (
+              <button
+                key={label}
+                type="button"
+                aria-label={label}
+                aria-current={active ? "page" : undefined}
+                title={label}
+                onClick={() =>
+                  navigate(path)
+                }
+                className={`sidebar-nav-btn ${
+                  active
+                    ? "active-item glow"
+                    : "hover-retro"
+                }`}
+              >
+                <Icon size={20} aria-hidden="true" />
 
-              {!collapsed && (
-                <span>
-                  {label}
-                </span>
-              )}
-            </button>
-          )
+                {!collapsed && (
+                  <span>
+                    {label}
+                  </span>
+                )}
+              </button>
+            );
+          }
         )}
       </div>
 
       {/* GENRES */}
+      {showGenres && (
       <div className="sidebar-section">
         <button
           type="button"
@@ -259,6 +283,7 @@ const Sidebar = ({
           </div>
         )}
       </div>
+      )}
 
       {/* BOTTOM */}
       <div className="sidebar-bottom">
@@ -318,6 +343,13 @@ const Sidebar = ({
               </div>
             )}
           </div>
+
+        {/* THEME SWITCHER */}
+        {!isMobile && desktopThemeSwitcher && (
+          <div className="sidebar-theme-slot">
+            {desktopThemeSwitcher}
+          </div>
+        )}
 
         {/* COLLAPSE */}
         {!isMobile && (

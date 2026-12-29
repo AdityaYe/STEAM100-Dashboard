@@ -1,198 +1,190 @@
-import {
-  FaThumbsUp,
-  FaThumbsDown,
-} from "react-icons/fa";
-
 import SingleMetricChart from "../games/SingleMetricChart";
 
 import type {
   Game,
+  GameDetails,
   GameHistoryItem,
-  RatingsData,
 } from "../../types/api";
 
 interface Props {
+  game: GameDetails;
   live?: Game;
   history: GameHistoryItem[];
-  stats?: RatingsData;
 }
 
+const getPlayerTrendText = (
+  history: GameHistoryItem[]
+): string | null => {
+  if (history.length < 3) {
+    return null;
+  }
+
+  const first = history[0];
+  const last =
+    history[history.length - 1];
+
+  if (first.ccu <= 0) {
+    return null;
+  }
+
+  const diffMs =
+    Date.parse(last.date) -
+    Date.parse(first.date);
+
+  if (Number.isNaN(diffMs)) {
+    return null;
+  }
+
+  const days = Math.max(
+    1,
+    Math.round(diffMs / 86_400_000)
+  );
+  const pct = Math.round(
+    ((last.ccu - first.ccu) /
+      first.ccu) *
+      100
+  );
+
+  if (pct > 0) {
+    return `Players up ${pct}% in ${days} days`;
+  }
+
+  if (pct < 0) {
+    return `Players down ${Math.abs(pct)}% in ${days} days`;
+  }
+
+  return `Players steady in ${days} days`;
+};
+
 const GameModalStats = ({
+  game,
   live,
   history,
-  stats,
 }: Props) => {
-  const {
-    avgRating = 0,
-    total = 0,
-    positive = 0,
-    negative = 0,
-  } = stats ?? {};
-
-  const totalVotes =
-    positive + negative;
-
-  const percent =
-    totalVotes > 0
-      ? (positive /
-          totalVotes) *
-        100
-      : 50;
-
   const weekly = live?.weekly;
   const climbed = weekly?.lastRank
     ? weekly.lastRank - weekly.rank
     : 0;
 
+  const hasCcu =
+    (live?.ccu ?? 0) > 0;
+  const hasPeak =
+    (live?.peak ?? 0) > 0;
+
+  const reviewCount =
+    game.reviewCount > 0
+      ? game.reviewCount
+      : live?.reviewCount ?? 0;
+  const reviewScore =
+    game.reviewCount > 0
+      ? game.reviewScore
+      : live?.reviewScore ?? 0;
+  const hasReviews =
+    reviewCount > 0;
+  const hasWeekly = Boolean(weekly);
+
+  const hasLiveTiles =
+    hasCcu ||
+    hasPeak ||
+    hasReviews ||
+    hasWeekly;
+
+  const showChart = history.length >= 2;
+  const trendText =
+    getPlayerTrendText(history);
+
+  if (!hasLiveTiles && !showChart) {
+    return null;
+  }
+
   return (
-    <div className="game-left">
-      <div className="stats-grid">
-        <div className="section bordered">
-          <div className="section-header">
-            Ratings
-          </div>
+    <section
+      className="section bordered game-stats-section"
+      aria-label="Live stats"
+    >
+      <div className="section-header">
+        Live stats
+      </div>
 
-          <div className="ratings-inline">
-            <span className="rating-number-inline">
-              {avgRating.toFixed(1)}
-              <small>/5</small>
-            </span>
-              
-              <div className="stars-row">
-              <div className="stars-inline">
-                {[1, 2, 3, 4, 5].map((star) => {
-                  const full =
-                  avgRating >= star;
-                  
-                  const half =
-                  avgRating >= star - 0.5 &&
-                  avgRating < star;
-                  
-                  return (
-                  <span key={star}>
-                    {full
-                    ? "★"
-                    : half
-                    ? "⯪"
-                    : "☆"}
-                    </span>
-                    );
-                })}
+      <div className="game-stats-body">
+        {hasLiveTiles && (
+          <div className="game-live-tiles">
+            {hasCcu && live && (
+              <div className="chart-container live-stat">
+                <strong>
+                  {live.ccu.toLocaleString()}
+                </strong>
+                <span>
+                  <span
+                    className="live-dot"
+                    aria-hidden="true"
+                  />
+                  PLAYERS NOW
+                </span>
               </div>
-              
-              <span className="rating-count-inline">
-                ({total})
-              </span>
+            )}
+
+            {hasPeak && live && (
+              <div className="chart-container live-stat">
+                <strong>
+                  {live.peak.toLocaleString()}
+                </strong>
+                <span>PEAK TODAY</span>
+              </div>
+            )}
+
+            {hasReviews && (
+              <div className="chart-container live-stat">
+                <strong>
+                  {reviewScore}%
+                </strong>
+                <span>
+                  OF{" "}
+                  {reviewCount.toLocaleString()}{" "}
+                  REVIEWS POSITIVE
+                </span>
+              </div>
+            )}
+
+            {hasWeekly && weekly && (
+              <div className="chart-container live-stat">
+                <strong>
+                  #{weekly.rank}
+                </strong>
+                <span>
+                  MOST PLAYED
+                  {!weekly.lastRank
+                    ? " · NEW"
+                    : climbed > 0
+                    ? ` · UP ${climbed} THIS WEEK`
+                    : climbed < 0
+                    ? ` · DOWN ${-climbed} THIS WEEK`
+                    : " · SAME AS LAST WEEK"}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {showChart && (
+          <div className="game-chart-block">
+            <div className="game-chart-frame">
+              <SingleMetricChart
+                data={history}
+                color="var(--color-chart)"
+                title="Daily Peak Players"
+              />
             </div>
-        </div>
+
+            {trendText && (
+              <p className="chart-trend-line">
+                {trendText}
+              </p>
+            )}
+          </div>
+        )}
       </div>
-
-        <div className="section bordered">
-          <div className="section-header">
-            Recommendations
-          </div>
-
-          <div className="recommend-bar">
-            <div
-              className="recommend-yes"
-              style={{
-                width: `${percent}%`,
-              }}
-            >
-              <FaThumbsUp />
-              {positive > 0 &&
-                ` (${positive})`}
-            </div>
-
-            <div
-              className="recommend-no"
-              style={{
-                width: `${
-                  100 - percent
-                }%`,
-              }}
-            >
-              <FaThumbsDown />
-              {negative > 0 &&
-                ` (${negative})`}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="panel chart-panel">
-        <div className="section-header">
-          Chart
-        </div>
-
-        <SingleMetricChart
-          data={history}
-          color="#00FFC6"
-          title="Daily Peak Players"
-        />
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns:
-              "1fr 1fr",
-          }}
-        >
-          <div className="chart-container live-stat">
-            <strong>
-              {live?.ccu
-                ? live.ccu.toLocaleString()
-                : "-"}
-            </strong>
-            <span>
-              <span className="live-dot" />
-              PLAYERS NOW
-            </span>
-          </div>
-
-          <div className="chart-container live-stat">
-            <strong>
-              {live?.peak
-                ? live.peak.toLocaleString()
-                : "-"}
-            </strong>
-            <span>PEAK TODAY</span>
-          </div>
-
-          <div className="chart-container live-stat">
-            <strong>
-              {live?.reviewCount
-                ? `${live.reviewScore}%`
-                : "-"}
-            </strong>
-            <span>
-              {live?.reviewCount
-                ? `OF ${live.reviewCount.toLocaleString()} REVIEWS POSITIVE`
-                : "NO REVIEWS YET"}
-            </span>
-          </div>
-
-          <div className="chart-container live-stat">
-            <strong>
-              {weekly
-                ? `#${weekly.rank}`
-                : "-"}
-            </strong>
-            <span>
-              MOST PLAYED
-              {weekly &&
-                (!weekly.lastRank
-                  ? " · NEW"
-                  : climbed > 0
-                  ? ` · UP ${climbed} THIS WEEK`
-                  : climbed < 0
-                  ? ` · DOWN ${-climbed} THIS WEEK`
-                  : " · SAME AS LAST WEEK")}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 };
 
