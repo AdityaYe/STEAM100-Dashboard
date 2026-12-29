@@ -9,8 +9,8 @@ export const AUTH_EXPIRED_EVENT = "auth:expired";
 
 const api = axios.create({
   baseURL: API_URL,
-  // a cold server fetches 100 games from Steam before its first reply
-  timeout: 20000,
+  // a sleeping server on a free host needs up to a minute to wake
+  timeout: 75_000,
   withCredentials: true,
   // Steam prices differ per country
   params: { cc: currentRegion.code },
