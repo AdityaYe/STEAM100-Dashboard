@@ -9,6 +9,7 @@ import {
   getMe,
   updateProfile,
   updatePassword,
+  deleteAccount,
   refreshToken
 } from "../controllers/auth.controller";
 
@@ -95,6 +96,13 @@ router.get(
   "/me",
   protect,
   getMe
+);
+
+router.delete(
+  "/me",
+  authLimiter,
+  protect,
+  deleteAccount
 );
 
 router.get(

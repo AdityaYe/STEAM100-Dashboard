@@ -9,6 +9,8 @@ import {
   TokenPayload,
 } from "../utils/token";
 
+import { Favorite } from "../models/Favorite.models";
+import { Rating } from "../models/Rating.models";
 import { findUserByEmail, User } from "../models/User.models";
 import { asyncHandler } from "../utils/asyncHandler";
 import { AppError } from "../utils/AppError";
@@ -53,6 +55,37 @@ export const updatePassword = asyncHandler(
     res.json({
       message: "Password updated",
     });
+  }
+);
+
+export const deleteAccount = asyncHandler(
+  async (req: any, res: Response) => {
+    const userId = req.user._id;
+    const user = await User.findById(userId);
+
+    // a borrowed or stolen session alone must not erase an account;
+    // Google users have no password to ask for
+    if (user?.password) {
+      const { password } = req.body ?? {};
+
+      const isMatch =
+        typeof password === "string" &&
+        (await bcrypt.compare(password, user.password));
+
+      if (!isMatch) {
+        throw new AppError("Password incorrect", 400);
+      }
+    }
+
+    // the user goes last, so a failure halfway can be retried
+    await Promise.all([
+      Favorite.deleteMany({ userId }),
+      Rating.deleteMany({ userId }),
+    ]);
+    await User.deleteOne({ _id: userId });
+
+    clearRefreshCookie(res);
+    res.json({ success: true });
   }
 );
 

@@ -31,6 +31,12 @@ export const registerUser = async (
 export const logoutUser = () =>
   api.post("/api/auth/logout");
 
+/** password is only needed for accounts that have one */
+export const deleteAccount = (password: string) =>
+  api.delete("/api/auth/me", {
+    data: { password },
+  });
+
 export const updateProfile = async (
   username: string
 ) => {

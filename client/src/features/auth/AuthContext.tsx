@@ -13,6 +13,8 @@ interface User {
   _id: string;
   username: string;
   email: string;
+  /** set for Google accounts, which have no password */
+  googleId?: string;
 }
 
 interface LoginPayload {

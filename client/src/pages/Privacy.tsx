@@ -76,8 +76,13 @@ const Privacy = () => (
 
       <h3>Seeing or deleting your data</h3>
       <p>
-        We keep your account until you ask us to delete it. To ask for a copy
-        or to have it deleted,{" "}
+        We keep your account until you delete it. To do that, open your
+        profile menu, choose Manage Profile, then Delete account. This erases
+        your account, favorites and ratings right away; the database host may
+        keep backups for a short time.
+      </p>
+      <p>
+        For a copy of your data or any question,{" "}
         <a href={CONTACT_URL} target="_blank" rel="noreferrer">
           contact us on GitHub
         </a>

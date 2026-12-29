@@ -1,5 +1,7 @@
 import request from "supertest";
 import app from "../app";
+import { Favorite } from "../models/Favorite.models";
+import { Rating } from "../models/Rating.models";
 import { findOrCreateGoogleUser } from "../config/passport";
 import { signAccessToken } from "../utils/token";
 
@@ -147,6 +149,57 @@ describe("Auth Routes", () => {
 
     expect(me.statusCode).toBe(200);
     expect(me.body._id).toBe(body.user._id);
+  });
+
+  it("deletes an account with its data, and nobody else's", async () => {
+    const signUp = async (email: string) => {
+      const { body } = await request(app)
+        .post("/api/auth/register")
+        .send({ username: "User", email, password: "123456" });
+
+      await Favorite.create({ userId: body.user._id, appId: 730 });
+      await Rating.create({ userId: body.user._id, appId: 730, rating: 5 });
+
+      return body;
+    };
+    const leaver = await signUp("leaver@mail.com");
+    const other = await signUp("other@mail.com");
+
+    const remove = (password?: unknown) =>
+      request(app)
+        .delete("/api/auth/me")
+        .set("Authorization", `Bearer ${leaver.token}`)
+        .send({ password });
+
+    expect((await request(app).delete("/api/auth/me")).statusCode).toBe(401);
+    expect((await remove()).statusCode).toBe(400);
+    expect((await remove("wrong")).statusCode).toBe(400);
+    expect((await remove({ $ne: null })).statusCode).toBe(400);
+    expect(await Favorite.countDocuments()).toBe(2);
+
+    expect((await remove("123456")).statusCode).toBe(200);
+    // the old login no longer works
+    expect((await remove("123456")).statusCode).toBe(401);
+
+    for (const left of [await Favorite.find(), await Rating.find()]) {
+      expect(left.map((item) => item.userId.toString())).toEqual([
+        other.user._id,
+      ]);
+    }
+  });
+
+  it("deletes a Google account without a password", async () => {
+    const user = await findOrCreateGoogleUser({
+      id: "g-1",
+      displayName: "Google User",
+      emails: [{ value: "google@mail.com", verified: true }],
+    } as any);
+
+    const res = await request(app)
+      .delete("/api/auth/me")
+      .set("Authorization", `Bearer ${signAccessToken(user!._id.toString())}`);
+
+    expect(res.statusCode).toBe(200);
   });
 
   it("rejects a forged refresh cookie", async () => {

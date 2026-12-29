@@ -491,3 +491,30 @@ PROFILE UI
   text-align: center;
   color: var(--text-secondary);
 }
+
+.delete-account-text {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.delete-account-link {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  font-size: 13px;
+  text-align: center;
+  text-decoration: underline;
+  color: var(--text-secondary);
+}
+
+.profile-modal-shell .delete-account-submit {
+  border: 1px solid var(--color-danger) !important;
+  background: var(--color-danger-soft) !important;
+  color: var(--color-danger) !important;
+}
+
+.delete-account-submit:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}

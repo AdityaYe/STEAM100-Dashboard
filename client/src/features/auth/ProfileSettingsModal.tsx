@@ -10,6 +10,7 @@ import {
 
 import { useEscape } from "../../hooks/useEscape";
 import { useAuth } from "./AuthContext";
+import DeleteAccountForm from "./DeleteAccountForm";
 
 interface Props {
 
@@ -30,7 +31,7 @@ const ProfileSettingsModal = ({
 
   const [tab, setTab] =
     useState<
-      "profile" | "security"
+      "profile" | "security" | "delete"
     >("profile");
 
   const [username, setUsername] =
@@ -178,9 +179,18 @@ const ProfileSettingsModal = ({
 
         <div className="profile-body">
           <h2 className="auth-title">
-            Manage Profile
+            {tab === "delete"
+              ? "Delete account"
+              : "Manage Profile"}
           </h2>
 
+          {tab === "delete" ? (
+            <DeleteAccountForm
+              onCancel={() => setTab("profile")}
+              onDeleted={onClose}
+            />
+          ) : (
+          <>
           <div className="profile-tabs">
             <button
               onClick={() =>
@@ -305,6 +315,16 @@ const ProfileSettingsModal = ({
                   : "Update Password"}
               </button>
             </form>
+          )}
+
+          <button
+            type="button"
+            className="delete-account-link"
+            onClick={() => setTab("delete")}
+          >
+            Delete account
+          </button>
+          </>
           )}
         </div>
       </div>
