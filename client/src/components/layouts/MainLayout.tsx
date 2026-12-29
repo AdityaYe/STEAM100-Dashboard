@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useState } from "react";
 import {
+  Link,
   Outlet,
   useLocation,
   useNavigate,
@@ -180,7 +181,13 @@ const MainLayout = ({
             }}
           />
 
-          <RegionPicker />
+          <footer className="page-footer">
+            <RegionPicker />
+
+            <Link to="/privacy" className="privacy-link">
+              Privacy
+            </Link>
+          </footer>
         </div>
       </div>
 

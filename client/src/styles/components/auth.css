@@ -483,3 +483,11 @@ PROFILE UI
 .profile-modal-shell button:active{
   transform: translateY(1px);
 }
+
+.auth-google-note {
+  margin: 0 0 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--text-secondary);
+}

@@ -1,0 +1,41 @@
+.privacy-body {
+  max-width: 70ch;
+  padding: 18px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.privacy-body h3 {
+  margin: 24px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.privacy-body p {
+  margin: 0 0 10px;
+}
+
+.privacy-body ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.privacy-body li {
+  margin-bottom: 4px;
+}
+
+.privacy-body a,
+.privacy-link {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 24px;
+  font-size: 12px;
+}

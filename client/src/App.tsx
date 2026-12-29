@@ -1,5 +1,6 @@
 import { Navigate, Routes, Route } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
+import Privacy from "./pages/Privacy";
 import Discover from "./pages/Discover";
 import MainLayout from "./components/layouts/MainLayout";
 import { useEffect, useLayoutEffect, useState } from "react";
@@ -149,6 +150,7 @@ function App() {
       <Route path="deals" element={<Discover mode="deals" />}/>
       <Route path="new" element={<Discover mode="new" />}/>
       <Route path="favorites" element={<Dashboard />}/>
+          <Route path="privacy" element={<Privacy />}/>
           <Route path="*" element={<Navigate to="/" replace />}/>
       </Route>
     </Routes>

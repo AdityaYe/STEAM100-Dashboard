@@ -16,6 +16,7 @@ import {
 
 import { useAuth } from "./AuthContext";
 import { useAuthModal } from "./AuthModalContext";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useEscape } from "../../hooks/useEscape";
 
@@ -233,6 +234,18 @@ const LoginModal = ({
         >
           Continue with Google
         </a>
+
+        <p className="auth-google-note">
+          We only save your name, email and Google ID. We never see your
+          Google password. Google may email you to confirm the sign-in.{" "}
+          <Link
+            to="/privacy"
+            onClick={onClose}
+            className="privacy-link"
+          >
+            Privacy
+          </Link>
+        </p>
 
         <p className="auth-switch">
           {isRegister ? (
